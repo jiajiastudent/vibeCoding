@@ -845,6 +845,11 @@
     background: #F8FAFC;
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   }
+  .btn-hint-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
 
   /* ===== Change Log ===== */
   .change-log-wrap {
@@ -1443,21 +1448,21 @@
 
   /* ===== Confirm Modal ===== */
   .confirm-modal { width: 400px; }
-  .rule-test-modal { width: 640px; }
-  .rule-test-body {
+  .rule-check-modal { width: 640px; }
+  .rule-check-body {
     padding: 28px;
     overflow-y: auto;
     flex: 1;
   }
-  .rule-test-body .form-grid {
+  .rule-check-body .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
-  .rule-test-body .form-item.full-row {
+  .rule-check-body .form-item.full-row {
     grid-column: 1 / -1;
   }
-  .rule-test-body .form-item textarea.form-control {
+  .rule-check-body .form-item textarea.form-control {
     height: 120px;
     resize: vertical;
     font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
@@ -1465,7 +1470,7 @@
     line-height: 1.6;
     padding: 10px 12px;
   }
-  .rule-test-actions {
+  .rule-check-actions {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
@@ -1473,15 +1478,15 @@
     padding-top: 16px;
     border-top: 1px solid var(--color-border-light);
   }
-  .rule-test-result {
+  .rule-check-result {
     margin-top: 16px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow: hidden;
     display: none;
   }
-  .rule-test-result.show { display: block; }
-  .rule-test-result-header {
+  .rule-check-result.show { display: block; }
+  .rule-check-result-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1492,7 +1497,7 @@
     font-weight: 600;
     color: var(--color-text-primary);
   }
-  .rule-test-result-header .badge {
+  .rule-check-result-header .badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1504,12 +1509,12 @@
   .badge-pass { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
   .badge-fail { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
   .badge-partial { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
-  .rule-test-result-table {
+  .rule-check-result-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
   }
-  .rule-test-result-table th {
+  .rule-check-result-table th {
     text-align: left;
     padding: 10px 16px;
     font-weight: 600;
@@ -1518,30 +1523,30 @@
     border-bottom: 1px solid var(--color-border);
     font-size: 12px;
   }
-  .rule-test-result-table td {
+  .rule-check-result-table td {
     padding: 10px 16px;
     border-bottom: 1px solid var(--color-border-light);
     color: var(--color-text-primary);
     font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
     font-size: 13px;
   }
-  .rule-test-result-table tr:last-child td {
+  .rule-check-result-table tr:last-child td {
     border-bottom: none;
   }
-  .rule-test-result-table .result-pass { color: var(--color-success); font-weight: 600; }
-  .rule-test-result-table .result-fail { color: var(--color-danger); font-weight: 600; }
-  .rule-test-result-table .result-detail {
+  .rule-check-result-table .result-pass { color: var(--color-success); font-weight: 600; }
+  .rule-check-result-table .result-fail { color: var(--color-danger); font-weight: 600; }
+  .rule-check-result-table .result-detail {
     font-family: inherit;
     font-size: 12px;
     color: var(--color-text-secondary);
   }
-  .rule-test-empty {
+  .rule-check-empty {
     padding: 40px 20px;
     text-align: center;
     color: var(--color-text-muted);
     font-size: 13px;
   }
-  .rule-test-regex-display {
+  .rule-check-regex-display {
     font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
     font-size: 13px;
     color: var(--color-primary);
@@ -1553,11 +1558,24 @@
     line-height: 1.5;
     min-height: 34px;
   }
-  .rule-test-info {
+  .rule-check-example-display {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    font-weight: 600;
+    background: #F8FAFC;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    word-break: break-all;
+    line-height: 1.5;
+    min-height: 34px;
+  }
+  .rule-check-info {
     grid-column: 1 / -1;
     margin-top: -8px;
   }
-  .rule-test-info-grid {
+  .rule-check-info-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px 16px;
@@ -1981,38 +1999,56 @@
         </div>
       </div>
     </div>
+    <div class="modal-footer" style="justify-content:flex-start">
+      <div style="display:inline-flex;align-items:center;gap:12px">
+        <button class="btn btn-primary" onclick="openRuleCheckModalFromView()">
+          <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.5 3.5l2 2M10.5 10.5l2 2M3.5 12.5l2-2M10.5 5.5l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          号段校验
+        </button>
+        <span style="display:inline-flex;align-items:center;gap:4px">
+          <span style="font-size:13px;color:var(--color-text-secondary)">校验单号是否匹配当前规则</span>
+          <span class="help-pop" style="display:inline-flex;vertical-align:middle">?<span class="pop-content"><p><b>号段校验</b></p><p>输入测试单号，即时验证该单号是否匹配当前号段规则的正则表达式，降低配置错误风险。</p><p>支持批量输入（每行一个单号），系统将逐一校验并展示匹配结果。</p></span></span>
+        </span>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- Rule Test Modal -->
-<div class="modal-mask" id="ruleTestModal">
-  <div class="modal rule-test-modal">
+<!-- Rule Check Modal -->
+<div class="modal-mask" id="ruleCheckModal">
+  <div class="modal rule-check-modal">
     <div class="modal-header">
       <div class="modal-title">
         <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:18px;height:18px;color:var(--color-primary);vertical-align:middle;margin-right:6px">
           <path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3M3.5 3.5l2 2M12.5 12.5l2 2M3.5 14.5l2-2M12.5 5.5l2-2"/>
           <circle cx="9" cy="9" r="3"/>
         </svg>
-        规则测试
+        号段校验
       </div>
-      <button class="modal-close" onclick="closeRuleTestModal()">
+      <button class="modal-close" onclick="closeRuleCheckModal()">
         <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <div class="rule-test-body">
+    <div class="rule-check-body">
       <div class="form-grid">
         <div class="form-item full-row">
           <label class="form-label"><span class="required">*</span>选择号段规则:</label>
-          <select class="form-control" id="ruleTestSelect" onchange="onRuleTestSelectChange()">
+          <select class="form-control" id="ruleCheckSelect" onchange="onRuleCheckSelectChange()">
             <option value="">-- 请选择号段规则 --</option>
           </select>
         </div>
-        <div class="form-item full-row">
-          <label class="form-label">正则表达式:</label>
-          <div class="rule-test-regex-display" id="ruleTestRegex">请先选择号段规则</div>
+        <div class="form-row-2">
+          <div class="form-item">
+            <label class="form-label">正则表达式:</label>
+            <div class="rule-check-regex-display" id="ruleCheckRegex">请先选择号段规则</div>
+          </div>
+          <div class="form-item">
+            <label class="form-label">示例单号:</label>
+            <div class="rule-check-example-display" id="rtExampleNo">-</div>
+          </div>
         </div>
-        <div class="rule-test-info" id="ruleTestInfo">
-          <div class="rule-test-info-grid">
+        <div class="rule-check-info" id="ruleCheckInfo">
+          <div class="rule-check-info-grid">
             <div class="info-item">
               <span class="info-label">号段总长度</span>
               <span class="info-value" id="rtSegmentTotalLength">-</span>
@@ -2052,22 +2088,22 @@
             <span class="required">*</span>测试单号:
             <span class="help-pop">?<span class="pop-content"><p>每行输入一个测试单号，可批量测试多个单号。</p><p>系统将逐一验证每个单号是否匹配当前号段规则的正则表达式，并给出匹配结果。</p></span></span>
           </label>
-          <textarea class="form-control" id="ruleTestInput" placeholder="每行输入一个测试单号，例如：&#10;JX300000000000&#10;JX312345678901&#10;SF123456789012" spellcheck="false"></textarea>
+          <textarea class="form-control" id="ruleCheckInput" placeholder="每行输入一个测试单号，例如：&#10;JX300000000000&#10;JX312345678901&#10;SF123456789012" spellcheck="false"></textarea>
         </div>
       </div>
-      <div class="rule-test-actions">
-        <button class="btn" onclick="closeRuleTestModal()">取消</button>
-        <button class="btn btn-primary" onclick="runRuleTest()">
+      <div class="rule-check-actions">
+        <button class="btn" onclick="closeRuleCheckModal()">取消</button>
+        <button class="btn btn-primary" onclick="runRuleCheck()">
           <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.5 3.5l2 2M10.5 10.5l2 2M3.5 12.5l2-2M10.5 5.5l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
           开始测试
         </button>
       </div>
-      <div class="rule-test-result" id="ruleTestResult">
-        <div class="rule-test-result-header">
+      <div class="rule-check-result" id="ruleCheckResult">
+        <div class="rule-check-result-header">
           <span>测试结果</span>
-          <span class="badge" id="ruleTestBadge"></span>
+          <span class="badge" id="ruleCheckBadge"></span>
         </div>
-        <table class="rule-test-result-table">
+        <table class="rule-check-result-table">
           <thead>
             <tr>
               <th style="width:40px">序号</th>
@@ -2076,7 +2112,7 @@
               <th>说明</th>
             </tr>
           </thead>
-          <tbody id="ruleTestResultBody"></tbody>
+          <tbody id="ruleCheckResultBody"></tbody>
         </table>
       </div>
     </div>
@@ -3026,9 +3062,9 @@ function enableRecord(idx) {
 function onExport() { toast('已发起导出任务，请到「下载中心」查看', 'info'); }
 function onDownload() { toast('下载中心功能开发中', 'info'); }
 
-// ===== 规则测试 =====
-function openRuleTestModal() {
-  const select = document.getElementById('ruleTestSelect');
+// ===== 号段校验 =====
+function openRuleCheckModal() {
+  const select = document.getElementById('ruleCheckSelect');
   // 清空并重新填充选项
   select.innerHTML = '<option value="">-- 请选择号段规则 --</option>';
   data.forEach(function(row, i) {
@@ -3038,27 +3074,38 @@ function openRuleTestModal() {
     select.appendChild(opt);
   });
   // 重置显示
-  document.getElementById('ruleTestRegex').textContent = '请先选择号段规则';
-  ['rtSegmentTotalLength','rtEntCode','rtRegionCode','rtHasCheckBit','rtPrefix','rtPrefixNullable','rtSuffix','rtSuffixNullable'].forEach(function(id) {
+  document.getElementById('ruleCheckRegex').textContent = '请先选择号段规则';
+  ['rtSegmentTotalLength','rtEntCode','rtRegionCode','rtHasCheckBit','rtPrefix','rtPrefixNullable','rtSuffix','rtSuffixNullable','rtExampleNo'].forEach(function(id) {
     document.getElementById(id).textContent = '-';
   });
-  document.getElementById('ruleTestInput').value = '';
-  document.getElementById('ruleTestResult').classList.remove('show');
-  document.getElementById('ruleTestResultBody').innerHTML = '';
-  document.getElementById('ruleTestModal').classList.add('show');
+  document.getElementById('ruleCheckInput').value = '';
+  document.getElementById('ruleCheckResult').classList.remove('show');
+  document.getElementById('ruleCheckResultBody').innerHTML = '';
+  document.getElementById('ruleCheckModal').classList.add('show');
 }
 
-function closeRuleTestModal() {
-  document.getElementById('ruleTestModal').classList.remove('show');
+function closeRuleCheckModal() {
+  document.getElementById('ruleCheckModal').classList.remove('show');
 }
 
-function onRuleTestSelectChange() {
-  var idx = parseInt(document.getElementById('ruleTestSelect').value);
-  var regexDisplay = document.getElementById('ruleTestRegex');
+function openRuleCheckModalFromView() {
+  if (currentViewIdx < 0 || currentViewIdx >= data.length) {
+    toast('请先查看号段规则', 'error');
+    return;
+  }
+  openRuleCheckModal();
+  // 自动选中当前查看的规则
+  document.getElementById('ruleCheckSelect').value = currentViewIdx;
+  onRuleCheckSelectChange();
+}
+
+function onRuleCheckSelectChange() {
+  var idx = parseInt(document.getElementById('ruleCheckSelect').value);
+  var regexDisplay = document.getElementById('ruleCheckRegex');
   if (isNaN(idx) || idx < 0 || idx >= data.length) {
     regexDisplay.textContent = '请先选择号段规则';
     // 重置所有信息字段
-    ['rtSegmentTotalLength','rtEntCode','rtRegionCode','rtHasCheckBit','rtPrefix','rtPrefixNullable','rtSuffix','rtSuffixNullable'].forEach(function(id) {
+    ['rtSegmentTotalLength','rtEntCode','rtRegionCode','rtHasCheckBit','rtPrefix','rtPrefixNullable','rtSuffix','rtSuffixNullable','rtExampleNo'].forEach(function(id) {
       document.getElementById(id).textContent = '-';
     });
     return;
@@ -3074,19 +3121,20 @@ function onRuleTestSelectChange() {
   document.getElementById('rtPrefixNullable').textContent = row.prefixNullable || '-';
   document.getElementById('rtSuffix').textContent = row.suffix && row.suffix.trim() ? row.suffix : '（空）';
   document.getElementById('rtSuffixNullable').textContent = row.suffixNullable || '-';
+  document.getElementById('rtExampleNo').textContent = row.exampleNo || '-';
   // 清除旧结果
-  document.getElementById('ruleTestResult').classList.remove('show');
-  document.getElementById('ruleTestResultBody').innerHTML = '';
+  document.getElementById('ruleCheckResult').classList.remove('show');
+  document.getElementById('ruleCheckResultBody').innerHTML = '';
 }
 
-function runRuleTest() {
-  var idx = parseInt(document.getElementById('ruleTestSelect').value);
+function runRuleCheck() {
+  var idx = parseInt(document.getElementById('ruleCheckSelect').value);
   if (isNaN(idx) || idx < 0 || idx >= data.length) {
     toast('请先选择号段规则', 'error');
     return;
   }
   var row = data[idx];
-  var rawInput = document.getElementById('ruleTestInput').value.trim();
+  var rawInput = document.getElementById('ruleCheckInput').value.trim();
   if (!rawInput) {
     toast('请输入测试单号', 'error');
     return;
@@ -3142,7 +3190,7 @@ function runRuleTest() {
   });
 
   // 渲染结果
-  var tbody = document.getElementById('ruleTestResultBody');
+  var tbody = document.getElementById('ruleCheckResultBody');
   tbody.innerHTML = results.map(function(r) {
     return '<tr>' +
       '<td>' + r.index + '</td>' +
@@ -3153,7 +3201,7 @@ function runRuleTest() {
   }).join('');
 
   // 更新 badge
-  var badge = document.getElementById('ruleTestBadge');
+  var badge = document.getElementById('ruleCheckBadge');
   if (failCount === 0) {
     badge.className = 'badge badge-pass';
     badge.textContent = '✅ 全部通过 (' + passCount + '/' + testNumbers.length + ')';
@@ -3165,7 +3213,7 @@ function runRuleTest() {
     badge.textContent = '⚠️ 部分通过 (' + passCount + '/' + testNumbers.length + ')';
   }
 
-  document.getElementById('ruleTestResult').classList.add('show');
+  document.getElementById('ruleCheckResult').classList.add('show');
   toast('测试完成：' + passCount + ' 个匹配，' + failCount + ' 个不匹配', failCount === 0 ? 'success' : 'warning');
 }
 

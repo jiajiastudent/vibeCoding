@@ -1,0 +1,2516 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440, initial-scale=1.0">
+<title>号段管理 - 管理后台</title>
+<style>
+  /* ===== Design System: Logistics/Delivery + B2B Professional ===== */
+  :root {
+    --color-primary: #DC2626;
+    --color-primary-light: #EF4444;
+    --color-primary-dark: #B91C1C;
+    --color-primary-bg: #FEF2F2;
+    --color-primary-border: #FECACA;
+    --color-cta: #F97316;
+    --color-cta-hover: #EA580C;
+    --color-cta-bg: #FFF7ED;
+    --color-cta-border: #FED7AA;
+    --color-success: #10B981;
+    --color-success-bg: #ECFDF5;
+    --color-success-border: #A7F3D0;
+    --color-danger: #EF4444;
+    --color-danger-bg: #FEF2F2;
+    --color-danger-border: #FECACA;
+    --color-warning: #F59E0B;
+    --color-bg: #F1F5F9;
+    --color-surface: #FFFFFF;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #475569;
+    --color-text-muted: #94A3B8;
+    --color-border: #E2E8F0;
+    --color-border-light: #F1F5F9;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(15,23,42,0.06), 0 2px 4px -2px rgba(15,23,42,0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(15,23,42,0.08), 0 4px 6px -4px rgba(15,23,42,0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(15,23,42,0.10), 0 8px 10px -6px rgba(15,23,42,0.06);
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-family);
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-width: 1280px;
+    letter-spacing: -0.01em;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-container {
+    padding: 24px 28px;
+    max-width: 1600px;
+  }
+
+  /* ===== Tabs ===== */
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .nav-tab {
+    position: relative;
+    padding: 10px 20px;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: var(--radius-md);
+    margin: 3px 2px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .nav-tab:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-bg);
+  }
+  .nav-tab.active {
+    color: var(--color-primary);
+    font-weight: 600;
+    background: var(--color-primary-bg);
+    box-shadow: inset 0 0 0 1px var(--color-primary-border);
+  }
+  .nav-tab.active::after { display: none; }
+  .nav-tab .close-x {
+    margin-left: 10px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .nav-tab:hover .close-x {
+    color: var(--color-primary);
+    background: rgba(220, 38, 38, 0.1);
+  }
+
+  /* ===== Action Bar ===== */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-bg);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25), 0 0 0 1px rgba(220, 38, 38, 0.1);
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+    border-color: transparent;
+    transform: none;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-danger {
+    background: linear-gradient(135deg, var(--color-danger) 0%, #F87171 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+    font-weight: 600;
+  }
+  .btn-danger:hover {
+    background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+    transform: none;
+  }
+  .btn-danger:active { transform: scale(0.98); }
+
+  /* ===== Filter Bar ===== */
+  .filter-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 14px 20px;
+    border: 1px solid var(--color-border);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+    flex-wrap: wrap;
+  }
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 150px;
+  }
+  .filter-item .filter-label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .filter-item .form-control {
+    height: 34px;
+    font-size: 13px;
+  }
+  .filter-item select.form-control {
+    height: 34px;
+    min-width: 100px;
+  }
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    padding-bottom: 0;
+  }
+  .filter-actions .btn {
+    height: 34px;
+  }
+
+  /* ===== Table Card ===== */
+  .table-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-shadow: var(--shadow-xs);
+  }
+  .table-card::-webkit-scrollbar { height: 6px; }
+  .table-card::-webkit-scrollbar-track {
+    background: var(--color-bg);
+    border-radius: 3px;
+  }
+  .table-card::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+  }
+  .table-card::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+  .data-table {
+    width: 100%;
+    min-width: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+  }
+  .data-table thead th {
+    background: #F8FAFC;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--color-border);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .data-table thead th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+  .data-table thead th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+  .data-table tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text-primary);
+    vertical-align: middle;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+    font-size: 13px;
+  }
+  .data-table tbody tr {
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .data-table tbody tr:nth-child(even) {
+    background: rgba(241, 245, 249, 0.5);
+  }
+  .data-table tbody tr:hover {
+    background: var(--color-primary-bg);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+  .data-table .col-index {
+    color: var(--color-text-muted);
+    text-align: center;
+    width: 60px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table thead th.col-action {
+    z-index: 11;
+  }
+  .data-table .col-action {
+    width: 160px;
+    text-align: center;
+    position: sticky;
+    right: 0;
+    background: #fff;
+    z-index: 2;
+  }
+  .data-table tbody .col-action {
+    background: #fff;
+  }
+  .data-table tbody tr:nth-child(even) .col-action {
+    background: #fafafa;
+  }
+  .data-table tbody tr:hover .col-action {
+    background: #fff1f2;
+  }
+  .col-action .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 0 2px;
+    vertical-align: middle;
+  }
+  .col-action .icon-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .col-action .icon-btn .tip {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #303133;
+    color: #fff;
+    font-size: 12px;
+    padding: 5px 9px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .col-action .icon-btn .tip::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-bottom-color: #303133;
+  }
+  .col-action .icon-btn:hover .tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .col-action .icon-view {
+    color: var(--color-text-muted);
+  }
+  .col-action .icon-view:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-bg);
+  }
+  .col-action .icon-edit {
+    color: var(--color-primary);
+  }
+  .col-action .icon-edit:hover {
+    color: var(--color-primary-dark);
+    background: var(--color-primary-bg);
+  }
+  .col-action .icon-delete {
+    color: var(--color-danger);
+  }
+  .col-action .icon-delete:hover {
+    color: #DC2626;
+    background: var(--color-danger-bg);
+  }
+
+  /* ===== Progress Bar (剩余单量) ===== */
+  .progress-cell {
+    min-width: 150px;
+    padding: 8px 16px !important;
+  }
+  .progress-cell .progress-count {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .progress-cell .progress-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #F1F5F9;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .progress-fill.high { background: linear-gradient(90deg, #34D399, #10B981); }
+  .progress-fill.mid { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+  .progress-fill.low { background: linear-gradient(90deg, #F87171, #EF4444); }
+
+  /* ===== Pagination ===== */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-xs);
+  }
+  .page-size-select {
+    height: 34px;
+    min-width: 96px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 13px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+  }
+  .page-size-select:hover {
+    border-color: var(--color-primary-light);
+  }
+  .page-size-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+  .page-btns { display: flex; align-items: center; gap: 4px; }
+  .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-btn:hover:not(:disabled) {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-bg);
+  }
+  .page-btn:disabled {
+    color: #CBD5E1;
+    border-color: var(--color-border-light);
+    cursor: not-allowed;
+    background: #F8FAFC;
+  }
+  .page-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .page-btn.active {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+  }
+  .page-jump { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); }
+  .page-jump-input {
+    width: 52px;
+    height: 34px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    outline: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-variant-numeric: tabular-nums;
+  }
+  .page-jump-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+  .page-btn svg { width: 14px; height: 14px; }
+
+  /* ===== Modal ===== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-mask.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp {
+    from { transform: translateY(20px) scale(0.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .modal {
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    width: 900px;
+    max-width: 95vw;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--color-border-light);
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+  }
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .modal-close:hover {
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+  }
+  .modal-close:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .modal-close svg { width: 16px; height: 16px; }
+  .modal-body {
+    padding: 28px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-body::-webkit-scrollbar { width: 6px; }
+  .modal-body::-webkit-scrollbar-track { background: var(--color-bg); }
+  .modal-body::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+  }
+  .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 28px;
+    border-top: 1px solid var(--color-border-light);
+    background: #F8FAFC;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  }
+
+  /* ===== 变更记录查看 - 左右分栏布局 ===== */
+  .change-log-wrap {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    min-height: 360px;
+    max-height: 480px;
+    grid-column: 1 / -1;
+  }
+  .change-log-left {
+    width: 280px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--color-border);
+    overflow-y: auto;
+    background: #F8FAFC;
+  }
+  .change-log-timeline {
+    padding: 12px 0;
+    position: relative;
+  }
+  .change-log-timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 18px;
+    bottom: 18px;
+    width: 2px;
+    background: var(--color-border);
+  }
+  .log-item {
+    position: relative;
+    padding: 10px 16px 10px 40px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .log-item:hover { background: rgba(0,0,0,0.03); }
+  .log-item.active { background: var(--color-primary-bg); }
+  .log-item::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 16px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    z-index: 1;
+  }
+  .log-item.active::before {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+  }
+  .log-item-type {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .log-item-type.create { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .log-item-type.update { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+  .log-item-type.enable { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+  .log-item-type.disable { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+  .log-item-type.delete { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+  .log-item-meta {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+  .log-item-operator { font-weight: 500; color: var(--color-text-primary); }
+  .log-item-time { color: var(--color-text-muted); font-size: 11px; }
+  .log-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 13px;
+  }
+  .change-log-right {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .change-log-detail-title {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .change-log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .change-log-table th {
+    text-align: left;
+    padding: 8px 16px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .change-log-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text-primary);
+    vertical-align: top;
+    word-break: break-all;
+  }
+  .change-log-table tr.changed td { background: #FFFBEB; }
+  .change-log-table tr.changed .field-name { color: var(--color-warning); font-weight: 600; }
+  .change-log-table .field-name { font-weight: 500; white-space: nowrap; }
+  .change-log-table .field-before { color: var(--color-text-muted); }
+  .change-log-table .field-after { color: var(--color-text-primary); }
+  .change-log-table .field-empty { color: var(--color-text-muted); font-style: italic; }
+  .change-log-arrow {
+    display: inline-block;
+    margin: 0 4px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+  }
+
+  /* ===== Form ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 20px;
+  }
+  .form-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .form-section-title {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-primary);
+    position: relative;
+    padding-left: 16px;
+    margin-top: 12px;
+    margin-bottom: -8px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0;
+  }
+  .form-section-title:first-child {
+    margin-top: 0;
+  }
+  .form-section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 18px;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+    border-radius: 2px;
+  }
+  .form-item { display: flex; flex-direction: column; gap: 6px; }
+  .form-item.full-width { grid-column: 1 / -1; }
+  .form-row-2 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .form-label .required {
+    color: var(--color-danger);
+    margin-right: 2px;
+  }
+  .form-label .help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: help;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+  }
+  .form-label .help-icon:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-bg);
+  }
+  /* 带 HTML 弹层的问号按钮 */
+  .help-pop {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: help;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+    margin-left: 2px;
+    flex-shrink: 0;
+  }
+  .help-pop:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-bg);
+  }
+  .help-pop .pop-content {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #303133;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 10px 14px;
+    border-radius: 6px;
+    width: 280px;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 2000;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    font-weight: 400;
+  }
+  .help-pop .pop-content::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 8px;
+    height: 8px;
+    background: #303133;
+  }
+  .help-pop:hover .pop-content {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .help-pop .pop-content p {
+    margin: 0;
+    padding: 0;
+  }
+  .help-pop .pop-content p + p {
+    margin-top: 6px;
+  }
+  /* 状态文字（点+文字） */
+  .status-text {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .status-text::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .status-text.status-enabled { color: #059669; }
+  .status-text.status-enabled::before { background: #10B981; }
+  .status-text.status-pending { color: #D97706; }
+  .status-text.status-pending::before { background: #F59E0B; }
+  .status-text.status-disabled { color: #DC2626; }
+  .status-text.status-disabled::before { background: #EF4444; }
+  /* 启用/禁用操作按钮 */
+  .col-action .icon-enable { color: var(--color-success); }
+  .col-action .icon-enable:hover { color: #059669; background: var(--color-success-bg); }
+  .col-action .icon-disable { color: var(--color-warning); }
+  .col-action .icon-disable:hover { color: #D97706; background: var(--color-cta-bg); }
+  .btn-warning {
+    background: linear-gradient(135deg, var(--color-warning) 0%, #FBBF24 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+    font-weight: 600;
+  }
+  .btn-warning:hover {
+    background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    transform: none;
+  }
+  .btn-warning:active { transform: scale(0.98); }
+  /* 可搜索下拉框 */
+  .search-select {
+    position: relative;
+    width: 100%;
+  }
+  .search-select input.form-control {
+    width: 100%;
+    cursor: pointer;
+    padding-right: 36px;
+  }
+  .search-select .ss-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--color-text-muted);
+    transition: transform 0.2s;
+  }
+  .search-select.open .ss-arrow { transform: translateY(-50%) rotate(180deg); }
+  .search-select .ss-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .search-select.open .ss-dropdown { display: block; }
+  .search-select .ss-search {
+    padding: 8px;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .search-select .ss-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    outline: none;
+  }
+  .search-select .ss-search input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+  .search-select .ss-list {
+    padding: 4px 0;
+  }
+  .search-select .ss-option {
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .search-select .ss-option:hover {
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+  }
+  .search-select .ss-option.active {
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .search-select .ss-empty {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+  .form-control {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+    outline: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .form-control::placeholder { color: var(--color-text-muted); }
+  .form-control:hover { border-color: #CBD5E1; }
+  .form-control:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    background: var(--color-surface);
+  }
+  .form-control[disabled],
+  .form-control[readonly] {
+    background: #F8FAFC;
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+    border-color: var(--color-border-light);
+    opacity: 0.8;
+  }
+  .form-hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+  .form-hint::before { content: '请输入'; }
+  .form-hint.already::before { content: ''; }
+  .form-hint.phone::before { content: '最多可输入10个手机号，以逗号、'; }
+  .form-hint.region::before { content: '请输入0-9的一位数字'; }
+  .form-hint.count::before { content: '请输入号段数量'; }
+  .form-hint.no-required::before { content: '（自动获取上一个号段的下一位）'; color: var(--color-text-muted); }
+  .form-hint.calc::before { content: '（根据号段量自动计算）'; color: var(--color-text-muted); }
+
+  /* ===== Tags Input ===== */
+  .tags-input {
+    min-height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: var(--color-surface);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: text;
+  }
+  .tags-input:hover { border-color: #CBD5E1; }
+  .tags-input:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+  .tags-input.disabled {
+    background: #F8FAFC;
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+  .tag-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    background: var(--color-primary-bg);
+    border: 1px solid var(--color-primary-border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--color-primary);
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    line-height: 1.4;
+  }
+  .tag-item .tag-close {
+    cursor: pointer;
+    color: var(--color-primary-light);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tag-item .tag-close:hover {
+    color: #FFFFFF;
+    background: var(--color-primary);
+  }
+  .tags-input input {
+    flex: 1;
+    min-width: 80px;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    background: transparent;
+    height: 28px;
+  }
+  .tags-input input::placeholder { color: var(--color-text-muted); }
+  .tags-display {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tags-display .tag-row {
+    background: #F8FAFC;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    word-break: break-all;
+    border: 1px solid var(--color-border-light);
+  }
+
+  /* ===== Switch ===== */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch input:focus-visible + .slider {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #CBD5E1;
+    border-radius: 12px;
+    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .slider::before {
+    position: absolute;
+    content: '';
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+  }
+  .switch input:checked + .slider {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+  .switch-row { display: flex; align-items: center; gap: 12px; }
+
+  /* ===== Side-by-side input + button ===== */
+  .input-with-btn { display: flex; gap: 10px; }
+  .input-with-btn .form-control { flex: 1; }
+  .input-with-btn .btn { flex-shrink: 0; }
+
+  /* ===== Toast ===== */
+  .toast-container {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    font-size: 13px;
+    animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .toast::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .toast.success {
+    background: var(--color-success-bg);
+    border: 1px solid var(--color-success-border);
+    color: #065F46;
+  }
+  .toast.success::before { background: var(--color-success); }
+  .toast.error {
+    background: var(--color-danger-bg);
+    border: 1px solid var(--color-danger-border);
+    color: #991B1B;
+  }
+  .toast.error::before { background: var(--color-danger); }
+  .toast.info {
+    background: var(--color-primary-bg);
+    border: 1px solid var(--color-primary-border);
+    color: #1E40AF;
+  }
+  .toast.info::before { background: var(--color-primary); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-16px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ===== Confirm Modal ===== */
+  .confirm-modal { width: 400px; }
+  .confirm-body {
+    padding: 24px 28px;
+    text-align: center;
+  }
+  .confirm-text {
+    font-size: 15px;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .confirm-tip {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-top: 8px;
+    letter-spacing: 0;
+  }
+  .confirm-footer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 24px 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs">
+    <div class="nav-tab">首页</div>
+    <div class="nav-tab active">号段维护 <span class="close-x">×</span></div>
+  </nav>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <div class="action-buttons">
+      <button class="btn btn-primary" onclick="openAddModal()">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      新增
+    </button>
+    <button class="btn" onclick="onExport()">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M10.5 3.5h1a2 2 0 012 2v7a2 2 0 01-2 2h-7a2 2 0 01-2-2v-7a2 2 0 012-2h1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 2v6m0 0L6 6m2 2l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      导出
+    </button>
+      <button class="btn" onclick="onDownload()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 2h8v7H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 11h12v2a1 1 0 01-1 1H3a1 1 0 01-1-1v-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4v4m0 0L6.5 6.5M8 8l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        下载中心
+      </button>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="col-index">序号</th>
+          <th>订单来源</th>
+          <th>是否国际件 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>号段生成来源 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>企业识别码 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>业务区分码 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>号段总长度</th>
+          <th>是否有校验位</th>
+          <th>校验算法</th>
+          <th>启用状态 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>号段量/亿</th>
+          <th>业务号段起</th>
+          <th>业务号段止</th>
+          <th>示例单号</th>
+          <th>前缀</th>
+          <th>后缀</th>
+          <th>剩余单量（占比）</th>
+          <th>预警数量 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>预警通知手机号 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>变更人</th>
+          <th>变更时间</th>
+          <th class="col-action">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <span>共 15 条</span>
+    <select class="page-size-select">
+      <option>20条/页</option>
+      <option>50条/页</option>
+      <option>100条/页</option>
+    </select>
+    <div class="page-btns">
+      <button class="page-btn" disabled>
+        <svg viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn" disabled>
+        <svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="page-jump">
+      <span>前往</span>
+      <input class="page-jump-input" value="1" />
+      <span>页</span>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-mask" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="formTitle">号段维护/新增</div>
+      <button class="modal-close" onclick="closeFormModal()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-4">
+        <div class="form-section-title">基础信息</div>
+        <div class="form-item">
+          <label class="form-label"><span class="required">*</span>订单来源: <span class="help-icon" title="订单来源说明">?</span></label>
+          <div class="search-select" id="bizTypeSelect">
+            <input class="form-control" id="bizType" placeholder="请选择" readonly />
+            <svg class="ss-arrow" viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="ss-dropdown">
+              <div class="ss-search"><input type="text" id="bizTypeSearch" placeholder="输入关键词搜索..." /></div>
+              <div class="ss-list" id="bizTypeList"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-item">
+          <label class="form-label"><span class="required">*</span>是否国际件:</label>
+          <select class="form-control" id="businessType">
+            <option value="">请选择</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label"><span class="required">*</span>号段生成来源:</label>
+          <select class="form-control" id="segmentSource">
+            <option value="">请选择</option>
+            <option value="平台生成">平台生成</option>
+            <option value="JT生成">JT生成</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label"><span class="required">*</span>企业识别码:</label>
+          <input class="form-control" id="entCode" value="JT" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务区分码:</label>
+          <input class="form-control" id="regionCode" placeholder="" readonly />
+          <span class="form-hint region"></span>
+        </div>
+        <div class="form-item">
+          <label class="form-label">号段总长度:</label>
+          <input class="form-control" id="segmentTotalLength" placeholder="" />
+        </div>
+        <div class="form-item">
+          <label class="form-label">是否有校验位:</label>
+          <select class="form-control" id="checkBit" onchange="toggleCheckAlgorithm()">
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item" id="checkAlgorithmItem" style="display:none">
+          <label class="form-label"><span class="required">*</span>校验算法: <span class="help-pop">?<span class="pop-content"><p><b>校验算法说明</b></p><p>算法1：基于位运算的校验，对单号各位数字按权重计算后取模，生成1位校验位。</p><p>算法2：基于加权求和的校验，各位数字乘以不同权重后求和，取模生成1位校验位。</p><p>算法3：基于异或运算的校验，对单号各位数字依次异或，生成1位校验位。</p></span></span></label>
+          <select class="form-control" id="checkAlgorithm">
+            <option value="">请选择</option>
+            <option value="算法1">算法1</option>
+            <option value="算法2">算法2</option>
+            <option value="算法3">算法3</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label"><span class="required">*</span>生效时间:</label>
+          <input class="form-control" type="datetime-local" id="enableTime" step="1" />
+        </div>
+
+        <div class="form-section-title">号段信息</div>
+        <div class="form-item">
+          <label class="form-label">前缀:</label>
+          <input class="form-control" id="prefix" placeholder="纯文本或正则表达式，用-与号段连接" />
+        </div>
+        <div class="form-item">
+          <label class="form-label">前缀是否可以为空:</label>
+          <select class="form-control" id="prefixNullable">
+            <option value="是" selected>是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">后缀:</label>
+          <input class="form-control" id="suffix" placeholder="纯文本或正则表达式，用-与号段连接" />
+        </div>
+        <div class="form-item">
+          <label class="form-label">后缀是否可以为空:</label>
+          <select class="form-control" id="suffixNullable">
+            <option value="是" selected>是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label class="form-label">号段数量(单位-亿):</label>
+          <input class="form-control" id="segmentCount" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务号段起:</label>
+          <input class="form-control" id="segmentStart" readonly />
+          <span class="form-hint no-required" id="startHint"></span>
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务号段止:</label>
+          <input class="form-control" id="segmentEnd" readonly />
+          <span class="form-hint calc" id="endHint"></span>
+        </div>
+        <div class="form-item" id="exampleItem">
+          <label class="form-label">示例号段:</label>
+          <input class="form-control" id="exampleNo" readonly />
+        </div>
+        <div class="form-item" id="regexItem">
+          <label class="form-label">正则表达式:</label>
+          <input class="form-control" id="regexPattern" readonly />
+        </div>
+
+        <div class="form-section-title">预警设置</div>
+        <div class="form-item">
+          <label class="form-label">预警数量:</label>
+          <input class="form-control" id="warnCount" placeholder="" />
+        </div>
+        <div class="form-item">
+          <label class="form-label">预警通知手机号:</label>
+          <div class="tags-input" id="phoneTags">
+            <input id="phoneInput" placeholder="" />
+          </div>
+          <span class="form-hint phone"></span>
+        </div>
+        <div class="form-item">
+          <label class="form-label">是否发送飞书:</label>
+          <div class="switch-row">
+            <label class="switch">
+              <input type="checkbox" id="sendFeishu" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeFormModal()">取消</button>
+      <button class="btn btn-primary" onclick="onSaveForm()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-mask" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">查看</div>
+      <button class="modal-close" onclick="closeViewModal()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-4">
+        <div class="form-section-title">基础信息</div>
+        <div class="form-item">
+          <label class="form-label">订单来源:</label>
+          <input class="form-control" id="vBizType" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">是否国际件:</label>
+          <input class="form-control" id="vBusinessType" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">号段生成来源:</label>
+          <input class="form-control" id="vSegmentSource" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">企业识别码:</label>
+          <input class="form-control" id="vEntCode" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务区分码:</label>
+          <input class="form-control" id="vRegionCode" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">号段总长度:</label>
+          <input class="form-control" id="vSegmentTotalLength" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">是否有校验位:</label>
+          <input class="form-control" id="vCheckBit" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">校验算法: <span class="help-pop">?<span class="pop-content"><p><b>校验算法说明</b></p><p>算法1：基于位运算的校验，对单号各位数字按权重计算后取模，生成1位校验位。</p><p>算法2：基于加权求和的校验，各位数字乘以不同权重后求和，取模生成1位校验位。</p><p>算法3：基于异或运算的校验，对单号各位数字依次异或，生成1位校验位。</p></span></span></label>
+          <input class="form-control" id="vCheckAlgorithm" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">生效时间:</label>
+          <input class="form-control" id="vEnableTime" readonly />
+        </div>
+
+        <div class="form-section-title">号段信息</div>
+        <div class="form-item">
+          <label class="form-label">前缀:</label>
+          <input class="form-control" id="vPrefix" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">前缀是否可以为空:</label>
+          <input class="form-control" id="vPrefixNullable" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">后缀:</label>
+          <input class="form-control" id="vSuffix" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">后缀是否可以为空:</label>
+          <input class="form-control" id="vSuffixNullable" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">号段数量(单位-亿):</label>
+          <input class="form-control" id="vSegmentCount" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务号段起:</label>
+          <input class="form-control" id="vSegmentStart" readonly />
+          <span class="form-hint no-required"></span>
+        </div>
+        <div class="form-item">
+          <label class="form-label">业务号段止:</label>
+          <input class="form-control" id="vSegmentEnd" readonly />
+          <span class="form-hint calc"></span>
+        </div>
+        <div class="form-item">
+          <label class="form-label">示例号段:</label>
+          <input class="form-control" id="vExampleNo" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">正则表达式:</label>
+          <input class="form-control" id="vRegexPattern" readonly />
+        </div>
+
+        <div class="form-section-title">预警设置</div>
+        <div class="form-item">
+          <label class="form-label">预警数量:</label>
+          <input class="form-control" id="vWarnCount" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">预警通知手机号:</label>
+          <input class="form-control" id="vPhone" readonly />
+        </div>
+        <div class="form-item">
+          <label class="form-label">是否发送飞书:</label>
+          <input class="form-control" id="vSendFeishu" readonly />
+        </div>
+
+        <div class="form-section-title">修改记录</div>
+        <div class="change-log-wrap" id="changeLogWrap">
+          <div class="change-log-left">
+            <div class="change-log-timeline" id="changeLogTimeline"></div>
+          </div>
+          <div class="change-log-right" id="changeLogRight">
+            <div class="log-empty">请选择左侧操作记录查看变更详情</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-mask" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg id="confirmIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;color:var(--color-danger);vertical-align:middle;margin-right:6px">
+          <path d="M12 9v4M12 17h.01"/>
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        </svg>
+        提示
+      </div>
+      <button class="modal-close" onclick="closeConfirm()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="confirm-body">
+      <div class="confirm-text" id="confirmText">确定删除该条号段记录吗？</div>
+      <div class="confirm-tip" id="confirmTip">删除后不可恢复，请谨慎操作</div>
+    </div>
+    <div class="confirm-footer">
+      <button class="btn" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" id="confirmOkBtn">确定删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // 模拟数据
+  const data = [
+    // TIKTOK: JX(2)+3(1)=3, 14-3=11位, checkBit=否
+    { bizType: 'TIKTOK', entCode: 'JX', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JX 3 00000000000', regexPattern: '^JX[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '95000000000', remainingRatio: '95%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138002'], editor: '张三', editTime: '2026-07-25 14:30:00', changeContent: '预警数量由 500000 修改为 1000000',
+      changeLogs: [
+        { type: 'create', operator: '张三', time: '2026-07-20 10:30:00', before: {}, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' } },
+        { type: 'update', operator: '张三', time: '2026-07-25 14:30:00', before: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' }, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'1000000',phones:'13800138002',sendFeishu:'否',status:'未启用' } }
+      ]
+    },
+    // TEMU: JTTT(4)+1(1)=5, checkBit=是, 14-5-1=8位
+    { bizType: 'TEMU', entCode: 'JTTT', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JTTT 1 00000000 1', regexPattern: '^JTTT[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-20T00:00:00', remainingCount: '88000000', remainingRatio: '88%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138000'], editor: '李四', editTime: '2026-07-20 16:00:00',
+      changeLogs: [
+        { type: 'create', operator: '李四', time: '2026-07-18 09:15:00', before: {}, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' } },
+        { type: 'enable', operator: '李四', time: '2026-07-20 16:00:00', before: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' }, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'启用' } }
+      ]
+    },
+    // SHEIN: JT(2)+2(1)=3, 14-3=11位, checkBit=否
+    { bizType: 'SHEIN', entCode: 'JT', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JT 2 00000000000', regexPattern: '^JT[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '72000000000', remainingRatio: '72%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138001'], editor: '--', editTime: '--' },
+    // Lazada: JT(2)+4(1)=3, checkBit=是, 14-3-1=10位
+    { bizType: 'Lazada', entCode: 'JT', regionCode: '4', businessType: '否', segmentSource: 'JT生成', segmentStart: '0000000000', segmentEnd: '9999999999', exampleNo: 'JT 4 0000000000 1', regexPattern: '^JT[0-9]\\d{10}\\d$', segmentTotalLength: '14', segmentCount: '100', hasCheckBit: '是', checkAlgorithm: '算法2', status: '启用', enableTime: '2026-07-18T00:00:00', remainingCount: '99000000', remainingRatio: '99%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138003'], editor: '孙八', editTime: '2026-07-22 14:00:00',
+      changeLogs: [
+        { type: 'create', operator: '孙八', time: '2026-07-15 10:00:00', before: {}, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' } },
+        { type: 'enable', operator: '孙八', time: '2026-07-18 09:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' } },
+        { type: 'update', operator: '孙八', time: '2026-07-20 13:30:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } },
+        { type: 'disable', operator: '孙八', time: '2026-07-21 16:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' } },
+        { type: 'enable', operator: '孙八', time: '2026-07-22 14:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } }
+      ]
+    },
+    // 顺丰国际件: SF(2)+5(1)=3, 14-3=11位, checkBit=否
+    { bizType: '顺丰国际件', entCode: 'SF', regionCode: '5', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'SF 5 00000000000', regexPattern: '^SF[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '65000000000', remainingRatio: '65%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138004'], editor: '--', editTime: '--' },
+    // 开平: JT00(4)+1(1)=5, 14-5=9位, checkBit=否
+    { bizType: '开平', entCode: 'JT00', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 1 000000000', regexPattern: '^JT00[0-9]\\d{9}$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138005'], editor: '--', editTime: '--' },
+    // VIP: JT00(4)+2(1)=5, checkBit=是, 14-5-1=8位
+    { bizType: 'VIP', entCode: 'JT00', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'VIP-JT00 2 00000000 1', regexPattern: '^(VIP-)?JT00[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法3', status: '启用', enableTime: '2026-07-15T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: 'VIP', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138006'], editor: '王五', editTime: '2026-07-15 11:00:00',
+      changeLogs: [
+        { type: 'create', operator: '王五', time: '2026-07-10 14:00:00', before: {}, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
+        { type: 'update', operator: '王五', time: '2026-07-12 10:30:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
+        { type: 'enable', operator: '王五', time: '2026-07-15 11:00:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'启用' } }
+      ]
+    },
+    // APP: JT00(4)+3(1)=5, 14-5=9位, checkBit=否
+    { bizType: 'APP', entCode: 'JT00', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 3 000000000-1/2', regexPattern: '^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '\\d{1,3}/\\d{1,3}', suffixNullable: '是', warnCount: '1000000', phones: ['13800138007'], editor: '赵六', editTime: '2026-07-28 15:20:00',
+      changeLogs: [
+        { type: 'create', operator: '赵六', time: '2026-07-25 09:00:00', before: {}, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' } },
+        { type: 'update', operator: '赵六', time: '2026-07-28 15:20:00', before: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' }, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'\\d{1,3}/\\d{1,3}',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$',warnCount:'1000000',phones:'13800138007',sendFeishu:'否',status:'未启用' } }
+      ]
+    },
+    // JTM国际件: 66(2)+1(1)=3, 14-3=11位, checkBit=否
+    { bizType: 'JTM国际件', entCode: '66', regionCode: '1', businessType: '是', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: '66 1 00000000000', regexPattern: '^66[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138008'], editor: '--', editTime: '--' },
+    // Shopee: JT(2)+regionCode空(0)=2, 14-2=12位, checkBit=否
+    { bizType: 'Shopee', entCode: 'JT', regionCode: '', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000000', segmentEnd: '999999999999', exampleNo: 'JT 000000000000', regexPattern: '^JT\\d{12}$', segmentTotalLength: '14', segmentCount: '10000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138009'], editor: '--', editTime: '--' },
+    // QR: JT02(4)+1(1)=5, checkBit=是, 14-5-1=8位
+    { bizType: 'QR', entCode: 'JT02', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JT02 1 00000000 1', regexPattern: '^JT02[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-10T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138010'], editor: '钱七', editTime: '2026-07-10 08:30:00',
+      changeLogs: [
+        { type: 'create', operator: '钱七', time: '2026-07-05 11:20:00', before: {}, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' } },
+        { type: 'enable', operator: '钱七', time: '2026-07-10 08:30:00', before: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' }, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'启用' } }
+      ]
+    },
+  ];
+
+  // 渲染表格
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = data.map((row, idx) => `
+      <tr>
+        <td class="col-index">${idx + 1}</td>
+        <td>${row.bizType}</td>
+        <td>${row.businessType || ''}</td>
+        <td>${row.segmentSource || ''}</td>
+        <td>${row.entCode}</td>
+        <td>${row.regionCode || '-'}</td>
+        <td>${row.segmentTotalLength}</td>
+        <td>${row.hasCheckBit}</td>
+        <td>${row.checkAlgorithm || '-'}</td>
+        <td><span class="status-text status-${row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending'}">${row.status || '未启用'}</span></td>
+        <td>${row.segmentCount}</td>
+        <td>${row.segmentStart}</td>
+        <td>${row.segmentEnd}</td>
+        <td>${row.exampleNo}</td>
+        <td>${row.prefix || '-'}</td>
+        <td>${row.suffix || '-'}</td>
+        <td class="progress-cell">
+          <div class="progress-count">
+            <span>${row.remainingCount}</span>
+            <span class="progress-pct">${row.remainingRatio}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${(function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio)}" style="width:${row.remainingRatio}"></div>
+          </div>
+        </td>
+        <td>${row.warnCount}</td>
+        <td>${row.phones.join(',')}</td>
+        <td>${row.editor}</td>
+        <td>${row.editTime}</td>
+        <td class="col-action">
+          <a class="icon-btn icon-view" onclick="openViewModal(${idx})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span class="tip">查看</span>
+          </a>
+          <a class="icon-btn icon-edit" onclick="openEditModal(${idx})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="tip">修改</span>
+          </a>
+          ${row.status !== '启用' ? `
+          <a class="icon-btn icon-enable" onclick="enableRecord(${idx})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tip">启用</span>
+          </a>` : `
+          <a class="icon-btn icon-disable" onclick="openDisableConfirm(${idx})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="tip">禁用</span>
+          </a>`}
+          <a class="icon-btn icon-delete" onclick="openDeleteConfirm(${idx})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tip">删除</span>
+          </a>
+        </td>
+      </tr>
+    `).join('');
+  }
+  renderTable();
+
+  // Toast
+  function toast(message, type='info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = message;
+    c.appendChild(t);
+    setTimeout(() => { t.remove(); }, 2500);
+  }
+
+  // 表单 Tag 输入
+  function bindTagInput(inputId, tagsId, hiddenId) {
+    const input = document.getElementById(inputId);
+    const tagsEl = document.getElementById(tagsId);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ',' || e.key === '，' || e.key === ' ') {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (!v) return;
+        addTag(v, tagsEl, input, hiddenId);
+        input.value = '';
+      } else if (e.key === 'Backspace' && !input.value) {
+        const items = tagsEl.querySelectorAll('.tag-item');
+        if (items.length) items[items.length - 1].remove();
+      }
+    });
+    input.addEventListener('blur', () => {
+      const v = input.value.trim();
+      if (v) { addTag(v, tagsEl, input, hiddenId); input.value = ''; }
+    });
+  }
+  function addTag(v, tagsEl, input, hiddenId) {
+    if (tagsEl.querySelectorAll('.tag-item').length >= 10) {
+      toast('最多可输入 10 个', 'error'); return;
+    }
+    const item = document.createElement('span');
+    item.className = 'tag-item';
+    item.innerHTML = `<span>${v}</span><span class="tag-close" title="移除">×</span>`;
+    item.querySelector('.tag-close').onclick = () => item.remove();
+    tagsEl.insertBefore(item, input);
+  }
+
+  bindTagInput('phoneInput', 'phoneTags');
+
+  // 表单模态
+  let editingIndex = -1;
+
+  // ===== 可搜索下拉框（订单来源）=====
+  const orderSourceOptions = ['TIKTOK', 'TEMU', 'SHEIN', 'VIP', 'APP'];
+  const bizTypeSelect = document.getElementById('bizTypeSelect');
+  const bizTypeInput = document.getElementById('bizType');
+  const bizTypeSearch = document.getElementById('bizTypeSearch');
+  const bizTypeList = document.getElementById('bizTypeList');
+
+  function setBizTypeValue(val) {
+    bizTypeInput.value = val || '';
+    renderBizTypeOptions('');
+  }
+
+  function renderBizTypeOptions(keyword) {
+    const filtered = orderSourceOptions.filter(opt =>
+      !keyword || opt.toLowerCase().includes(keyword.toLowerCase())
+    );
+    const currentVal = bizTypeInput.value;
+    if (filtered.length === 0) {
+      bizTypeList.innerHTML = '<div class="ss-empty">无匹配数据</div>';
+      return;
+    }
+    bizTypeList.innerHTML = filtered.map(opt =>
+      `<div class="ss-option${opt === currentVal ? ' active' : ''}" data-value="${opt}">${opt}</div>`
+    ).join('');
+    bizTypeList.querySelectorAll('.ss-option').forEach(el => {
+      el.addEventListener('click', () => {
+        bizTypeInput.value = el.dataset.value;
+        bizTypeSelect.classList.remove('open');
+        bizTypeSearch.value = '';
+        renderBizTypeOptions('');
+      });
+    });
+  }
+
+  bizTypeInput.addEventListener('click', () => {
+    const isOpen = bizTypeSelect.classList.contains('open');
+    document.querySelectorAll('.search-select.open').forEach(s => s.classList.remove('open'));
+    if (!isOpen) {
+      renderBizTypeOptions('');
+      bizTypeSelect.classList.add('open');
+      setTimeout(() => bizTypeSearch.focus(), 50);
+    }
+  });
+  bizTypeSearch.addEventListener('input', () => {
+    renderBizTypeOptions(bizTypeSearch.value.trim());
+  });
+  // 点击外部关闭
+  document.addEventListener('click', (e) => {
+    if (!bizTypeSelect.contains(e.target)) {
+      bizTypeSelect.classList.remove('open');
+    }
+  });
+
+  function openAddModal() {
+    editingIndex = -1;
+    document.getElementById('formTitle').textContent = '号段维护/新增';
+    setBizTypeValue('');
+    document.getElementById('entCode').value = 'JT';
+    document.getElementById('entCode').readOnly = false;
+    document.getElementById('regionCode').value = '';
+    document.getElementById('regionCode').readOnly = false;
+    document.getElementById('businessType').value = '否';
+    document.getElementById('businessType').disabled = false;
+    document.getElementById('segmentSource').value = '平台生成';
+    document.getElementById('segmentSource').disabled = false;
+    document.getElementById('segmentCount').value = '';
+    document.getElementById('checkBit').value = '否';
+    document.getElementById('checkBit').disabled = false;
+    toggleCheckAlgorithm();
+    document.getElementById('segmentTotalLength').value = '';
+    document.getElementById('segmentTotalLength').readOnly = false;
+    document.getElementById('segmentStart').value = '';
+    document.getElementById('segmentEnd').value = '';
+    document.getElementById('warnCount').value = '';
+    document.getElementById('sendFeishu').checked = false;
+    document.getElementById('checkAlgorithm').value = '';
+    document.getElementById('checkAlgorithm').disabled = false;
+    document.getElementById('checkAlgorithmItem').style.display = 'none';
+    document.getElementById('exampleItem').style.display = '';
+    document.getElementById('exampleNo').value = '';
+    document.getElementById('regexPattern').value = '';
+    document.getElementById('startHint').style.display = '';
+    document.getElementById('endHint').style.display = '';
+    // 生效时间默认当日时分秒
+    const today = new Date();
+    document.getElementById('enableTime').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}T${String(today.getHours()).padStart(2,'0')}:${String(today.getMinutes()).padStart(2,'0')}:${String(today.getSeconds()).padStart(2,'0')}`;
+    document.getElementById('prefix').value = '';
+    document.getElementById('prefix').readOnly = false;
+    document.getElementById('prefixNullable').value = '是';
+    document.getElementById('prefixNullable').disabled = false;
+    document.getElementById('suffix').value = '';
+    document.getElementById('suffix').readOnly = false;
+    document.getElementById('suffixNullable').value = '是';
+    document.getElementById('suffixNullable').disabled = false;
+    clearTags('phoneTags', 'phoneInput');
+    document.getElementById('formModal').classList.add('show');
+  }
+
+  function openEditModal(idx) {
+    editingIndex = idx;
+    const row = data[idx];
+    document.getElementById('formTitle').textContent = '修改';
+    setBizTypeValue(row.bizType);
+    document.getElementById('entCode').value = row.entCode;
+    document.getElementById('entCode').readOnly = true;
+    document.getElementById('regionCode').value = row.regionCode;
+    document.getElementById('regionCode').readOnly = true;
+    document.getElementById('businessType').value = row.businessType || '';
+    document.getElementById('businessType').disabled = true;
+    document.getElementById('segmentSource').value = row.segmentSource || '';
+    document.getElementById('segmentSource').disabled = true;
+    document.getElementById('segmentCount').value = row.segmentCount;
+    document.getElementById('checkBit').value = row.hasCheckBit || '是';
+    document.getElementById('checkBit').disabled = true;
+    document.getElementById('segmentTotalLength').value = row.segmentTotalLength || '';
+    document.getElementById('segmentTotalLength').readOnly = true;
+    document.getElementById('segmentStart').value = row.segmentStart;
+    document.getElementById('segmentStart').readOnly = true;
+    document.getElementById('segmentEnd').value = row.segmentEnd;
+    document.getElementById('segmentEnd').readOnly = true;
+    document.getElementById('exampleNo').value = row.exampleNo;
+    document.getElementById('regexPattern').value = row.regexPattern || '';
+    document.getElementById('prefix').value = row.prefix || '';
+    document.getElementById('prefix').readOnly = false;
+    document.getElementById('prefixNullable').value = row.prefixNullable || '是';
+    document.getElementById('prefixNullable').disabled = false;
+    document.getElementById('suffix').value = row.suffix || '';
+    document.getElementById('suffix').readOnly = false;
+    document.getElementById('suffixNullable').value = row.suffixNullable || '是';
+    document.getElementById('suffixNullable').disabled = false;
+    document.getElementById('exampleItem').style.display = '';
+    document.getElementById('startHint').style.display = 'none';
+    document.getElementById('endHint').style.display = 'none';
+    document.getElementById('warnCount').value = row.warnCount;
+    document.getElementById('sendFeishu').checked = row.sendFeishu || false;
+    document.getElementById('checkAlgorithm').value = row.checkAlgorithm || '';
+    document.getElementById('checkAlgorithm').disabled = true;
+    document.getElementById('enableTime').value = row.enableTime || '';
+    // 已启用的号段不允许修改生效时间
+    if (row.status === '启用') {
+      document.getElementById('enableTime').disabled = true;
+    } else {
+      document.getElementById('enableTime').disabled = false;
+    }
+    toggleCheckAlgorithm();
+    setTags('phoneTags', 'phoneInput', row.phones);
+    document.getElementById('formModal').classList.add('show');
+  }
+
+  function clearTags(tagsId, inputId) {
+    const tagsEl = document.getElementById(tagsId);
+    tagsEl.querySelectorAll('.tag-item').forEach(el => el.remove());
+    document.getElementById(inputId).value = '';
+  }
+  function setTags(tagsId, inputId, list) {
+    const tagsEl = document.getElementById(tagsId);
+    const input = document.getElementById(inputId);
+    tagsEl.querySelectorAll('.tag-item').forEach(el => el.remove());
+    list.forEach(v => addTag(v, tagsEl, input));
+  }
+
+  function closeFormModal() {
+    document.getElementById('formModal').classList.remove('show');
+  }
+
+  function updateExampleNo() {
+    const entCode = document.getElementById('entCode').value.trim();
+    const regionCode = document.getElementById('regionCode').value.trim();
+    const checkBit = document.getElementById('checkBit').value;
+    const segmentStart = document.getElementById('segmentStart').value;
+    const prefix = document.getElementById('prefix').value.trim();
+    const suffix = document.getElementById('suffix').value.trim();
+    if (!entCode || !segmentStart) {
+      document.getElementById('exampleNo').value = '';
+      return;
+    }
+    // 示例号段 = [前缀-] + 企业识别码 + 空格 + 业务区分码（如有） + 空格 + 业务号段起 +（有校验位 + 空格 + 1）+ [-后缀]
+    const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
+    const codePart = regionCode ? `${entCode} ${regionCode}` : entCode;
+    const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
+    const exampleNo = prefixPart + `${codePart} ${segmentStart}${checkBit === '是' ? ' 1' : ''}` + suffixPart;
+    document.getElementById('exampleNo').value = exampleNo;
+  }
+
+  // 根据基础信息 + 前缀 + 后缀自动生成正则表达式
+  function updateRegexPattern() {
+    const entCode = document.getElementById('entCode').value.trim();
+    const regionCode = document.getElementById('regionCode').value.trim();
+    const checkBit = document.getElementById('checkBit').value;
+    const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
+    const prefix = document.getElementById('prefix').value.trim();
+    const prefixNullable = document.getElementById('prefixNullable').value;
+    const suffix = document.getElementById('suffix').value.trim();
+    const suffixNullable = document.getElementById('suffixNullable').value;
+    if (!entCode || !totalLen) {
+      document.getElementById('regexPattern').value = '';
+      return;
+    }
+    // 计算业务号位数
+    let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
+    if (checkBit === '是') { available -= 1; }
+    if (available <= 0) {
+      document.getElementById('regexPattern').value = '';
+      return;
+    }
+    // 判断值是否为正则（含反斜杠则视为正则原样使用，否则为纯文本需转义）
+    function escapeOrUse(val) {
+      if (val.includes('\\')) return val;
+      return val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    // 核心正则 = 企业识别码(字面量) + [0-9](如有业务区分码) + \d{N}(业务号位数) + \d(如有校验位)
+    const escCode = entCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let core = escCode;
+    if (regionCode) { core += '[0-9]'; }
+    core += '\\d{' + available + '}';
+    if (checkBit === '是') { core += '\\d'; }
+    // 组装完整正则：^ + [前缀-](可选/必选) + 核心 + [-后缀](可选/必选) + $
+    let pattern = '^';
+    if (prefix) {
+      const p = escapeOrUse(prefix) + '-';
+      pattern += prefixNullable === '是' ? '(' + p + ')?' : p;
+    }
+    pattern += core;
+    if (suffix) {
+      const s = '-' + escapeOrUse(suffix);
+      pattern += suffixNullable === '是' ? '(' + s + ')?' : s;
+    }
+    pattern += '$';
+    document.getElementById('regexPattern').value = pattern;
+  }
+
+  function calcSegmentCount() {
+    const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
+    const entCode = document.getElementById('entCode').value;
+    const regionCode = document.getElementById('regionCode').value;
+    const checkBit = document.getElementById('checkBit').value;
+    if (!totalLen || !entCode) {
+      document.getElementById('segmentCount').value = '';
+      document.getElementById('segmentStart').value = '';
+      document.getElementById('segmentEnd').value = '';
+      return;
+    }
+    let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
+    if (checkBit === '是') { available -= 1; }
+    if (available > 0) {
+      document.getElementById('segmentCount').value = Math.pow(10, available) / Math.pow(10, 8);
+      document.getElementById('segmentStart').value = '0'.repeat(available);
+      document.getElementById('segmentEnd').value = '9'.repeat(available);
+      updateExampleNo();
+      updateRegexPattern();
+    } else {
+      document.getElementById('segmentCount').value = '';
+      document.getElementById('segmentStart').value = '';
+      document.getElementById('segmentEnd').value = '';
+      document.getElementById('regexPattern').value = '';
+    }
+  }
+  // 校验算法联动：选择"是"时显示，选择"否"时隐藏并清空
+  function toggleCheckAlgorithm() {
+    const checkBit = document.getElementById('checkBit').value;
+    const item = document.getElementById('checkAlgorithmItem');
+    if (checkBit === '是') {
+      item.style.display = '';
+    } else {
+      item.style.display = 'none';
+      document.getElementById('checkAlgorithm').value = '';
+    }
+  }
+
+  // 绑定自动计算事件
+  ['entCode', 'regionCode', 'segmentTotalLength', 'checkBit'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', calcSegmentCount);
+    el.addEventListener('change', calcSegmentCount);
+  });
+  // 绑定前缀/后缀事件 → 更新示例单号和正则表达式
+  ['prefix', 'suffix', 'prefixNullable', 'suffixNullable'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => { updateExampleNo(); updateRegexPattern(); });
+    el.addEventListener('change', () => { updateExampleNo(); updateRegexPattern(); });
+  });
+
+  function onSaveForm() {
+    // 收集表单数据
+    const bizType = document.getElementById('bizType').value.trim();
+    const entCode = document.getElementById('entCode').value.trim();
+    const regionCode = document.getElementById('regionCode').value.trim();
+    const businessType = document.getElementById('businessType').value;
+    const segmentSource = document.getElementById('segmentSource').value;
+    const segmentCount = document.getElementById('segmentCount').value;
+    const checkBit = document.getElementById('checkBit').value;
+    const checkAlgorithm = document.getElementById('checkAlgorithm').value;
+    const segmentTotalLength = document.getElementById('segmentTotalLength').value;
+    const segmentStart = document.getElementById('segmentStart').value;
+    const segmentEnd = document.getElementById('segmentEnd').value;
+    const warnCount = document.getElementById('warnCount').value;
+    const sendFeishu = document.getElementById('sendFeishu').checked;
+    const enableTime = document.getElementById('enableTime').value;
+    const regexPattern = document.getElementById('regexPattern').value;
+    const prefix = document.getElementById('prefix').value.trim();
+    const prefixNullable = document.getElementById('prefixNullable').value;
+    const suffix = document.getElementById('suffix').value.trim();
+    const suffixNullable = document.getElementById('suffixNullable').value;
+    // 校验
+    if (!bizType) { toast('请选择订单来源', 'error'); return; }
+    if (!enableTime) { toast('请选择生效时间', 'error'); return; }
+    if (regionCode && !/^[0-9]$/.test(regionCode)) { toast('业务区分码为 0-9 的一位数字', 'error'); return; }
+    if (checkBit === '是' && !checkAlgorithm) { toast('是否有校验位为是时，校验算法为必填', 'error'); return; }
+    // 示例号段 = [前缀-] + 企业识别码 + 空格 + 业务区分码（如有） + 空格 + 业务号段起 +（有校验位 + 空格 + 1）+ [-后缀]
+    const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
+    const codePart = regionCode ? `${entCode} ${regionCode}` : entCode;
+    const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
+    const exampleNo = prefixPart + `${codePart} ${segmentStart}${checkBit === '是' ? ' 1' : ''}` + suffixPart;
+    // 收集手机号标签
+    const phones = [];
+    document.querySelectorAll('#phoneTags .tag-item').forEach(el => {
+      const text = el.textContent.replace('×', '').trim();
+      if (text) phones.push(text);
+    });
+    // 模拟剩余数据
+    const remainingCount = segmentCount ? (parseFloat(segmentCount) * 100000000).toString() : '';
+    const remainingRatio = '100%';
+    const now = new Date();
+    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    const rowData = {
+      bizType,
+      entCode,
+      regionCode,
+      businessType,
+      segmentSource,
+      segmentStart,
+      segmentEnd,
+      exampleNo,
+      regexPattern,
+      prefix,
+      prefixNullable,
+      suffix,
+      suffixNullable,
+      segmentTotalLength,
+      segmentCount,
+      hasCheckBit: checkBit,
+      checkAlgorithm: checkBit === '是' ? checkAlgorithm : '',
+      status: editingIndex >= 0 ? (data[editingIndex].status || '未启用') : '未启用',
+      enableTime,
+      remainingCount,
+      remainingRatio,
+      warnCount,
+      phones,
+      sendFeishu,
+      editor: '当前用户',
+      editTime
+    };
+
+    if (editingIndex >= 0) {
+      // 保留原有 changeLogs 并追加本次修改记录
+      const oldRow = data[editingIndex];
+      const oldChangeLogs = oldRow.changeLogs || [];
+      const before = { ...oldRow };
+      const after = { ...oldRow, ...rowData };
+      const newLog = { type: 'update', operator: '当前用户', time: editTime, before, after };
+      data[editingIndex] = { ...oldRow, ...rowData, changeLogs: [...oldChangeLogs, newLog] };
+    } else {
+      // 新增记录追加创建日志
+      const newLog = { type: 'create', operator: '当前用户', time: editTime, before: {}, after: { ...rowData } };
+      data.push({ ...rowData, changeLogs: [newLog] });
+    }
+    renderTable();
+    toast('保存成功', 'success');
+    closeFormModal();
+  }
+
+  // 查看
+  let currentViewIdx = -1;
+  function openViewModal(idx) {
+    currentViewIdx = idx;
+    const row = data[idx];
+    document.getElementById('vBizType').value = row.bizType;
+    document.getElementById('vEntCode').value = row.entCode;
+    document.getElementById('vRegionCode').value = row.regionCode;
+    document.getElementById('vBusinessType').value = row.businessType || '';
+    document.getElementById('vSegmentSource').value = row.segmentSource || '';
+    document.getElementById('vSegmentCount').value = row.segmentCount || '';
+    document.getElementById('vSegmentTotalLength').value = row.segmentTotalLength || '';
+    document.getElementById('vCheckBit').value = row.hasCheckBit || '';
+    document.getElementById('vCheckAlgorithm').value = row.checkAlgorithm || '';
+    document.getElementById('vEnableTime').value = (row.enableTime || '').replace('T', ' ');
+    document.getElementById('vSegmentStart').value = row.segmentStart;
+    document.getElementById('vSegmentEnd').value = row.segmentEnd;
+    document.getElementById('vExampleNo').value = row.exampleNo || '';
+    document.getElementById('vRegexPattern').value = row.regexPattern || '';
+    document.getElementById('vPrefix').value = row.prefix || '-';
+    document.getElementById('vPrefixNullable').value = row.prefixNullable || '是';
+    document.getElementById('vSuffix').value = row.suffix || '-';
+    document.getElementById('vSuffixNullable').value = row.suffixNullable || '是';
+    document.getElementById('vWarnCount').value = row.warnCount;
+    document.getElementById('vPhone').value = row.phones.join(',');
+    document.getElementById('vSendFeishu').value = row.sendFeishu || '否';
+    // 渲染变更记录
+    renderChangeLogs(row);
+    document.getElementById('viewModal').classList.add('show');
+  }
+  function closeViewModal() {
+    document.getElementById('viewModal').classList.remove('show');
+  }
+
+  // ===== 变更记录渲染 =====
+  // 字段中文名映射
+  const fieldLabels = {
+    bizType: '订单来源', entCode: '企业识别码', regionCode: '业务区分码',
+    businessType: '是否国际件', segmentSource: '号段生成来源', segmentTotalLength: '号段总长度',
+    hasCheckBit: '是否有校验位', checkAlgorithm: '校验算法', enableTime: '生效时间',
+    segmentCount: '号段量(亿)', segmentStart: '业务号段起', segmentEnd: '业务号段止',
+    exampleNo: '示例单号', regexPattern: '正则表达式', prefix: '前缀', prefixNullable: '前缀是否可以为空',
+    suffix: '后缀', suffixNullable: '后缀是否可以为空', status: '启用状态',
+    warnCount: '预警数量', phones: '预警通知手机号', sendFeishu: '是否发送飞书'
+  };
+  // 全量字段列表（顺序）
+  const allFields = [
+    'bizType','businessType','segmentSource','entCode','regionCode','segmentTotalLength',
+    'hasCheckBit','checkAlgorithm','enableTime','segmentCount','segmentStart','segmentEnd',
+    'exampleNo','prefix','prefixNullable','suffix','suffixNullable','regexPattern',
+    'warnCount','phones','sendFeishu','status'
+  ];
+
+  function renderChangeLogs(row) {
+    const timeline = document.getElementById('changeLogTimeline');
+    const right = document.getElementById('changeLogRight');
+    const logs = row.changeLogs || [];
+
+    if (logs.length === 0) {
+      timeline.innerHTML = '<div class="log-empty">暂无修改记录</div>';
+      right.innerHTML = '<div class="log-empty">暂无变更详情</div>';
+      return;
+    }
+
+    // 渲染左侧时间轴
+    const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
+    timeline.innerHTML = logs.map((log, i) => {
+      const typeText = typeLabels[log.type] || log.type;
+      return `<div class="log-item${i === 0 ? ' active' : ''}" data-idx="${i}" onclick="selectLogItem(${i})">
+        <div><span class="log-item-type ${log.type}">${typeText}</span></div>
+        <div class="log-item-meta">
+          <div class="log-item-operator">${log.operator}</div>
+          <div class="log-item-time">${log.time}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // 默认选中第一条
+    selectLogItem(0);
+  }
+
+  function selectLogItem(idx) {
+    // 更新左侧高亮
+    document.querySelectorAll('.log-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+
+    // 获取当前行的 changeLogs
+    const row = data[currentViewIdx];
+    const logs = row.changeLogs || [];
+    const log = logs[idx];
+    if (!log) return;
+
+    const right = document.getElementById('changeLogRight');
+    const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
+    const typeText = typeLabels[log.type] || log.type;
+
+    // 构建变更前后快照对比
+    const before = log.before || {};
+    const after = log.after || {};
+
+    let rowsHtml = '';
+    allFields.forEach(field => {
+      const label = fieldLabels[field] || field;
+      const bVal = before[field];
+      const aVal = after[field];
+      const isChanged = JSON.stringify(bVal) !== JSON.stringify(aVal);
+      const bDisplay = (bVal === undefined || bVal === '' || bVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(bVal));
+      const aDisplay = (aVal === undefined || aVal === '' || aVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(aVal));
+      rowsHtml += `<tr class="${isChanged ? 'changed' : ''}">
+        <td class="field-name">${label}</td>
+        <td class="field-before">${bDisplay}</td>
+        <td class="field-after">${aDisplay}</td>
+      </tr>`;
+    });
+
+    right.innerHTML = `
+      <div class="change-log-detail-title">
+        <span class="log-item-type ${log.type}">${typeText}</span>
+        <span>${log.operator}</span>
+        <span style="color:var(--color-text-muted);font-weight:400">${log.time}</span>
+      </div>
+      <table class="change-log-table">
+        <thead>
+          <tr><th>字段</th><th>修改前</th><th>修改后</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // 删除
+  let deleteIdx = -1;
+  let confirmAction = null; // 'delete' | 'disable'
+  function openDeleteConfirm(idx) {
+    const row = data[idx];
+    // 启用/禁用状态不允许删除
+    if (row.status === '启用' || row.status === '禁用') {
+      toast(`「${row.status}」状态的数据不支持删除，请先禁用后再操作`, 'error');
+      return;
+    }
+    deleteIdx = idx;
+    confirmAction = 'delete';
+    document.getElementById('confirmText').textContent = `确定删除「${row.bizType}」号段记录吗？`;
+    document.getElementById('confirmTip').textContent = '删除后不可恢复，请谨慎操作';
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.textContent = '确定删除';
+    okBtn.className = 'btn btn-danger';
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  // 禁用确认
+  function openDisableConfirm(idx) {
+    const row = data[idx];
+    deleteIdx = idx;
+    confirmAction = 'disable';
+    document.getElementById('confirmText').textContent = `确定禁用「${row.bizType}」号段记录吗？`;
+    document.getElementById('confirmTip').textContent = '禁用后该号段将不可用于取号，可重新启用';
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.textContent = '确定禁用';
+    okBtn.className = 'btn btn-warning';
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('show');
+    confirmAction = null;
+  }
+
+  document.getElementById('confirmOkBtn').onclick = () => {
+    if (deleteIdx < 0) { closeConfirm(); return; }
+    const row = data[deleteIdx];
+    const now = new Date();
+    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    if (confirmAction === 'delete') {
+      data.splice(deleteIdx, 1);
+      renderTable();
+      toast('删除成功', 'success');
+    } else if (confirmAction === 'disable') {
+      const oldStatus = row.status;
+      row.status = '禁用';
+      row.editor = '当前用户';
+      row.editTime = editTime;
+      row.changeContent = `启用状态由「${oldStatus}」修改为「禁用」`;
+      renderTable();
+      toast('禁用成功', 'success');
+    }
+    closeConfirm();
+  };
+
+  // 启用
+  function enableRecord(idx) {
+    const row = data[idx];
+    const oldStatus = row.status;
+    const now = new Date();
+    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    row.status = '启用';
+    row.editor = '当前用户';
+    row.editTime = editTime;
+    row.changeContent = `启用状态由「${oldStatus}」修改为「启用」`;
+    // 追加变更日志
+    if (!row.changeLogs) row.changeLogs = [];
+    row.changeLogs.push({ type: 'enable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '启用' } });
+    renderTable();
+    toast('启用成功', 'success');
+  }
+
+  // 顶部按钮
+  function onExport() { toast('已发起导出任务，请到「下载中心」查看', 'info'); }
+  function onClear() { toast('已清空查询条件', 'info'); }
+  function onDownload() { toast('下载中心功能开发中', 'info'); }
+  function openQuery() { toast('请配置查询条件（当前版本未提供）', 'info'); }
+
+  // 筛选查询与重置
+  function onFilterQuery() {
+    const filterPrefix = document.getElementById('filterPrefix').value.trim().toLowerCase();
+    const filterPrefixNullable = document.getElementById('filterPrefixNullable').value;
+    const filterSuffix = document.getElementById('filterSuffix').value.trim().toLowerCase();
+    const filterSuffixNullable = document.getElementById('filterSuffixNullable').value;
+    const filtered = data.filter(row => {
+      if (filterPrefix && !(row.prefix || '').toLowerCase().includes(filterPrefix)) return false;
+      if (filterPrefixNullable && (row.prefixNullable || '是') !== filterPrefixNullable) return false;
+      if (filterSuffix && !(row.suffix || '').toLowerCase().includes(filterSuffix)) return false;
+      if (filterSuffixNullable && (row.suffixNullable || '是') !== filterSuffixNullable) return false;
+      return true;
+    });
+    renderFilteredTable(filtered);
+    toast('查询完成', 'success');
+  }
+  function onFilterReset() {
+    document.getElementById('filterPrefix').value = '';
+    document.getElementById('filterPrefixNullable').value = '';
+    document.getElementById('filterSuffix').value = '';
+    document.getElementById('filterSuffixNullable').value = '';
+    renderTable();
+    toast('已重置筛选条件', 'info');
+  }
+  function renderFilteredTable(filtered) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = filtered.map((row, idx) => `
+      <tr>
+        <td class="col-index">${idx + 1}</td>
+        <td>${row.bizType}</td>
+        <td>${row.businessType || ''}</td>
+        <td>${row.segmentSource || ''}</td>
+        <td>${row.entCode}</td>
+        <td>${row.regionCode || '-'}</td>
+        <td>${row.segmentTotalLength}</td>
+        <td>${row.hasCheckBit}</td>
+        <td>${row.checkAlgorithm || '-'}</td>
+        <td><span class="status-text status-${row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending'}">${row.status || '未启用'}</span></td>
+        <td>${row.segmentCount}</td>
+        <td>${row.segmentStart}</td>
+        <td>${row.segmentEnd}</td>
+        <td>${row.exampleNo}</td>
+        <td>${row.prefix || '-'}</td>
+        <td>${row.suffix || '-'}</td>
+        <td class="progress-cell">
+          <div class="progress-count">
+            <span>${row.remainingCount}</span>
+            <span class="progress-pct">${row.remainingRatio}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${(function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio)}" style="width:${row.remainingRatio}"></div>
+          </div>
+        </td>
+        <td>${row.warnCount}</td>
+        <td>${row.phones.join(',')}</td>
+        <td>${row.editor}</td>
+        <td>${row.editTime}</td>
+        <td class="col-action">
+          <a class="icon-btn icon-view" onclick="openViewModal(${data.indexOf(row)})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span class="tip">查看</span>
+          </a>
+          <a class="icon-btn icon-edit" onclick="openEditModal(${data.indexOf(row)})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="tip">修改</span>
+          </a>
+          ${row.status !== '启用' ? `
+          <a class="icon-btn icon-enable" onclick="enableRecord(${data.indexOf(row)})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tip">启用</span>
+          </a>` : `
+          <a class="icon-btn icon-disable" onclick="openDisableConfirm(${data.indexOf(row)})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="tip">禁用</span>
+          </a>`}
+          <a class="icon-btn icon-delete" onclick="openDeleteConfirm(${data.indexOf(row)})">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="tip">删除</span>
+          </a>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // 关闭弹窗：点遮罩 / Esc
+  document.querySelectorAll('.modal-mask').forEach(mask => {
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask) mask.classList.remove('show');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-mask.show').forEach(m => m.classList.remove('show'));
+    }
+  });
+</script>
+</body>
+</html>

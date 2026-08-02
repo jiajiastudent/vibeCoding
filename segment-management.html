@@ -2387,6 +2387,9 @@
       row.editor = '当前用户';
       row.editTime = editTime;
       row.changeContent = `启用状态由「${oldStatus}」修改为「禁用」`;
+      // 追加变更日志
+      if (!row.changeLogs) row.changeLogs = [];
+      row.changeLogs.push({ type: 'disable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '禁用' } });
       renderTable();
       toast('禁用成功', 'success');
     }

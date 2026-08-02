@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1440, initial-scale=1.0">
 <title>号段管理 - 管理后台</title>
 <style>
-  /* ===== Design System: Logistics/Delivery + B2B Professional ===== */
+  /* ===== Design System: Unified CSS Variables ===== */
   :root {
     --color-primary: #DC2626;
     --color-primary-light: #EF4444;
@@ -23,6 +23,8 @@
     --color-danger-bg: #FEF2F2;
     --color-danger-border: #FECACA;
     --color-warning: #F59E0B;
+    --color-warning-bg: #FFFBEB;
+    --color-warning-border: #FDE68A;
     --color-bg: #F1F5F9;
     --color-surface: #FFFFFF;
     --color-text-primary: #0F172A;
@@ -55,65 +57,257 @@
     min-width: 1280px;
     letter-spacing: -0.01em;
   }
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
+  a { color: inherit; text-decoration: none; }
 
   .page-container {
     padding: 24px 28px;
     max-width: 1600px;
   }
 
-  /* ===== Tabs ===== */
-  .nav-tabs {
+  /* ===== Page Title ===== */
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
     display: flex;
     align-items: center;
+    gap: 10px;
+  }
+  .page-title::before {
+    content: '';
+    width: 4px;
+    height: 22px;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+    border-radius: 2px;
+  }
+
+  /* ===== Dashboard Row (Sparkline Compact) ===== */
+  .dashboard-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 4px 8px;
+    scroll-snap-type: x mandatory;
+  }
+  .dashboard-row::-webkit-scrollbar { height: 5px; }
+  .dashboard-row::-webkit-scrollbar-track { background: transparent; border-radius: 3px; }
+  .dashboard-row::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+  .dashboard-row::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  .spark-card {
+    flex: 0 0 340px;
+    min-width: 340px;
     background: var(--color-surface);
     border-radius: var(--radius-lg);
-    padding: 4px 8px;
     border: 1px solid var(--color-border);
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-xs);
-  }
-  .nav-tab {
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     position: relative;
-    padding: 10px 20px;
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: var(--radius-md);
-    margin: 3px 2px;
-    font-weight: 500;
-    letter-spacing: 0;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    scroll-snap-align: start;
   }
-  .nav-tab:hover {
-    color: var(--color-primary);
-    background: var(--color-primary-bg);
+  .spark-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    transition: background 0.3s ease;
   }
-  .nav-tab.active {
-    color: var(--color-primary);
-    font-weight: 600;
-    background: var(--color-primary-bg);
-    box-shadow: inset 0 0 0 1px var(--color-primary-border);
+  .spark-card.health-green::before { background: var(--color-success); }
+  .spark-card.health-orange::before { background: var(--color-warning); }
+  .spark-card.health-red::before {
+    background: var(--color-danger);
+    animation: pulse-border 2s ease-in-out infinite;
   }
-  .nav-tab.active::after { display: none; }
-  .nav-tab .close-x {
-    margin-left: 10px;
+  @keyframes pulse-border {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .spark-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .spark-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .spark-header .spark-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+  }
+  .spark-header .spark-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-success);
+  }
+
+  .spark-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px 12px;
+  }
+  .spark-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .spark-cell.full {
+    grid-column: 1 / -1;
+  }
+  .spark-cell.span-2 {
+    grid-column: span 2;
+  }
+  .spark-cell .clabel {
+    font-size: 11px;
     color: var(--color-text-muted);
+    font-weight: 500;
+  }
+  .spark-cell .cvalue {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+  }
+  .spark-cell .cvalue .count {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .spark-cell .cvalue mono {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .spark-cell .cvalue .pct {
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-left: 0;
+  }
+  .spark-cell .cvalue .days {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .spark-cell .cvalue .days.days-safe { color: var(--color-success); }
+  .spark-cell .cvalue .days.days-warn { color: var(--color-warning); }
+  .spark-cell .cvalue .days.days-danger { color: var(--color-danger); }
+
+  .spark-chart-row {
+    height: 72px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, rgba(248,250,252,0.6) 0%, rgba(248,250,252,0.2) 100%);
+    border: 1px solid var(--color-border-light);
+    padding: 5px 8px;
+  }
+  .spark-chart-row svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .spark-point { cursor: pointer; }
+  .spark-hit { opacity: 0; }
+  .spark-dot {
+    opacity: 0;
+    transition: opacity 0.15s ease, r 0.15s ease;
+    pointer-events: none;
+  }
+  .spark-point:hover .spark-dot { opacity: 1; }
+  .spark-tip {
+    position: fixed;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    white-space: nowrap;
+  }
+  .spark-tip-date { color: #94a3b8; font-size: 11px; margin-bottom: 2px; }
+  .spark-tip-value { font-weight: 600; }
+  .spark-avg {
+    display: none;
+  }
+  .spark-days {
     font-size: 13px;
-    display: inline-flex;
+    font-weight: 700;
+  }
+  .spark-days.days-safe { color: var(--color-success); }
+  .spark-days.days-warn { color: var(--color-warning); }
+  .spark-days.days-danger { color: var(--color-danger); }
+
+  /* Empty State */
+  .empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 60px 20px;
+    color: var(--color-text-muted);
   }
-  .nav-tab:hover .close-x {
-    color: var(--color-primary);
-    background: rgba(220, 38, 38, 0.1);
+  .empty-state svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+  .empty-state .empty-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+  }
+  .empty-state .empty-desc {
+    font-size: 13px;
+  }
+
+  /* ===== Section Divider ===== */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+  }
+  .section-divider::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+    border-radius: 2px;
+    flex-shrink: 0;
   }
 
   /* ===== Action Bar ===== */
@@ -194,6 +388,21 @@
     transform: none;
   }
   .btn-danger:active { transform: scale(0.98); }
+  .btn-warning {
+    background: linear-gradient(135deg, var(--color-warning) 0%, #FBBF24 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+    font-weight: 600;
+  }
+  .btn-warning:hover {
+    background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    transform: none;
+  }
+  .btn-warning:active { transform: scale(0.98); }
 
   /* ===== Filter Bar ===== */
   .filter-bar {
@@ -244,7 +453,8 @@
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-border);
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: visible;
+    padding-top: 28px;
     box-shadow: var(--shadow-xs);
   }
   .table-card::-webkit-scrollbar { height: 6px; }
@@ -354,9 +564,9 @@
   }
   .col-action .icon-btn .tip {
     position: absolute;
-    bottom: -32px;
+    top: -32px;
     left: 50%;
-    transform: translateX(-50%) translateY(4px);
+    transform: translateX(-50%) translateY(-4px);
     background: #303133;
     color: #fff;
     font-size: 12px;
@@ -373,15 +583,15 @@
   .col-action .icon-btn .tip::before {
     content: '';
     position: absolute;
-    top: -4px;
+    bottom: -4px;
     left: 50%;
     transform: translateX(-50%);
     border: 4px solid transparent;
-    border-bottom-color: #303133;
+    border-top-color: #303133;
   }
   .col-action .icon-btn:hover .tip {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(-50%) translateY(-4px);
   }
   .col-action .icon-view {
     color: var(--color-text-muted);
@@ -404,8 +614,12 @@
     color: #DC2626;
     background: var(--color-danger-bg);
   }
+  .col-action .icon-enable { color: var(--color-success); }
+  .col-action .icon-enable:hover { color: #059669; background: var(--color-success-bg); }
+  .col-action .icon-disable { color: var(--color-warning); }
+  .col-action .icon-disable:hover { color: #D97706; background: var(--color-cta-bg); }
 
-  /* ===== Progress Bar (剩余单量) ===== */
+  /* ===== Progress Bar (表格剩余单量) ===== */
   .progress-cell {
     min-width: 150px;
     padding: 8px 16px !important;
@@ -632,7 +846,7 @@
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   }
 
-  /* ===== 变更记录查看 - 左右分栏布局 ===== */
+  /* ===== Change Log ===== */
   .change-log-wrap {
     display: flex;
     gap: 0;
@@ -841,7 +1055,6 @@
     color: var(--color-primary);
     background: var(--color-primary-bg);
   }
-  /* 带 HTML 弹层的问号按钮 */
   .help-pop {
     position: relative;
     display: inline-flex;
@@ -907,7 +1120,6 @@
   .help-pop .pop-content p + p {
     margin-top: 6px;
   }
-  /* 状态文字（点+文字） */
   .status-text {
     display: inline-flex;
     align-items: center;
@@ -931,27 +1143,7 @@
   .status-text.status-pending::before { background: #F59E0B; }
   .status-text.status-disabled { color: #DC2626; }
   .status-text.status-disabled::before { background: #EF4444; }
-  /* 启用/禁用操作按钮 */
-  .col-action .icon-enable { color: var(--color-success); }
-  .col-action .icon-enable:hover { color: #059669; background: var(--color-success-bg); }
-  .col-action .icon-disable { color: var(--color-warning); }
-  .col-action .icon-disable:hover { color: #D97706; background: var(--color-cta-bg); }
-  .btn-warning {
-    background: linear-gradient(135deg, var(--color-warning) 0%, #FBBF24 100%);
-    color: #FFFFFF;
-    border-color: transparent;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
-    font-weight: 600;
-  }
-  .btn-warning:hover {
-    background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
-    border-color: transparent;
-    color: #FFFFFF;
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
-    transform: none;
-  }
-  .btn-warning:active { transform: scale(0.98); }
-  /* 可搜索下拉框 */
+
   .search-select {
     position: relative;
     width: 100%;
@@ -1274,35 +1466,51 @@
     gap: 12px;
     padding: 16px 24px 24px;
   }
+
+  /* Responsive */
+  @media (max-width: 1400px) {
+    .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 1000px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .spark-card { min-width: 340px; flex: 0 0 340px; }
+  }
 </style>
 </head>
 <body>
 
 <div class="page-container">
+  <!-- Page Title -->
+  <div class="page-title">号段管理</div>
 
-  <!-- Nav Tabs -->
-  <nav class="nav-tabs">
-    <div class="nav-tab">首页</div>
-    <div class="nav-tab active">号段维护 <span class="close-x">×</span></div>
-  </nav>
+  <!-- ===== Dashboard Grid ===== -->
+  <div class="dashboard-row" id="dashboardRow"></div>
+
+  <!-- ===== Section Divider ===== -->
+  <div class="section-divider">号段管理列表</div>
 
   <!-- Action Bar -->
   <div class="action-bar">
     <div class="action-buttons">
       <button class="btn btn-primary" onclick="openAddModal()">
-      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      新增
-    </button>
-    <button class="btn" onclick="onExport()">
-      <svg viewBox="0 0 16 16" fill="none"><path d="M10.5 3.5h1a2 2 0 012 2v7a2 2 0 01-2 2h-7a2 2 0 01-2-2v-7a2 2 0 012-2h1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 2v6m0 0L6 6m2 2l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      导出
-    </button>
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        新增
+      </button>
+      <button class="btn" onclick="onExport()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M10.5 3.5h1a2 2 0 012 2v7a2 2 0 01-2 2h-7a2 2 0 01-2-2v-7a2 2 0 012-2h1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 2v6m0 0L6 6m2 2l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        导出
+      </button>
       <button class="btn" onclick="onDownload()">
         <svg viewBox="0 0 16 16" fill="none"><path d="M4 2h8v7H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 11h12v2a1 1 0 01-1 1H3a1 1 0 01-1-1v-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4v4m0 0L6.5 6.5M8 8l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         下载中心
       </button>
     </div>
   </div>
+
+  <!-- Filter Bar -->
+  
 
   <!-- Table Card -->
   <div class="table-card">
@@ -1311,14 +1519,14 @@
         <tr>
           <th class="col-index">序号</th>
           <th>订单来源</th>
-          <th>是否国际件 <span style="color:#bbb;font-weight:400">⇅</span></th>
-          <th>号段生成来源 <span style="color:#bbb;font-weight:400">⇅</span></th>
-          <th>企业识别码 <span style="color:#bbb;font-weight:400">⇅</span></th>
-          <th>业务区分码 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>是否国际件 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
+          <th>号段生成来源 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
+          <th>企业识别码 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
+          <th>业务区分码 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
           <th>号段总长度</th>
           <th>是否有校验位</th>
           <th>校验算法</th>
-          <th>启用状态 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>启用状态 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
           <th>号段量/亿</th>
           <th>业务号段起</th>
           <th>业务号段止</th>
@@ -1326,8 +1534,8 @@
           <th>前缀</th>
           <th>后缀</th>
           <th>剩余单量（占比）</th>
-          <th>预警数量 <span style="color:#bbb;font-weight:400">⇅</span></th>
-          <th>预警通知手机号 <span style="color:#bbb;font-weight:400">⇅</span></th>
+          <th>预警数量 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
+          <th>预警通知手机号 <span style="color:#bbb;font-weight:400">&#8653;</span></th>
           <th>变更人</th>
           <th>变更时间</th>
           <th class="col-action">操作</th>
@@ -1339,7 +1547,7 @@
 
   <!-- Pagination -->
   <div class="pagination">
-    <span>共 15 条</span>
+    <span>共 12 条</span>
     <select class="page-size-select">
       <option>20条/页</option>
       <option>50条/页</option>
@@ -1658,862 +1866,1000 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-  // 模拟数据
-  const data = [
-    // TIKTOK: JX(2)+3(1)=3, 14-3=11位, checkBit=否
-    { bizType: 'TIKTOK', entCode: 'JX', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JX 3 00000000000', regexPattern: '^JX[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '95000000000', remainingRatio: '95%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138002'], editor: '张三', editTime: '2026-07-25 14:30:00', changeContent: '预警数量由 500000 修改为 1000000',
-      changeLogs: [
-        { type: 'create', operator: '张三', time: '2026-07-20 10:30:00', before: {}, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' } },
-        { type: 'update', operator: '张三', time: '2026-07-25 14:30:00', before: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' }, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'1000000',phones:'13800138002',sendFeishu:'否',status:'未启用' } }
-      ]
-    },
-    // TEMU: JTTT(4)+1(1)=5, checkBit=是, 14-5-1=8位
-    { bizType: 'TEMU', entCode: 'JTTT', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JTTT 1 00000000 1', regexPattern: '^JTTT[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-20T00:00:00', remainingCount: '88000000', remainingRatio: '88%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138000'], editor: '李四', editTime: '2026-07-20 16:00:00',
-      changeLogs: [
-        { type: 'create', operator: '李四', time: '2026-07-18 09:15:00', before: {}, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' } },
-        { type: 'enable', operator: '李四', time: '2026-07-20 16:00:00', before: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' }, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'启用' } }
-      ]
-    },
-    // SHEIN: JT(2)+2(1)=3, 14-3=11位, checkBit=否
-    { bizType: 'SHEIN', entCode: 'JT', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JT 2 00000000000', regexPattern: '^JT[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '72000000000', remainingRatio: '72%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138001'], editor: '--', editTime: '--' },
-    // Lazada: JT(2)+4(1)=3, checkBit=是, 14-3-1=10位
-    { bizType: 'Lazada', entCode: 'JT', regionCode: '4', businessType: '否', segmentSource: 'JT生成', segmentStart: '0000000000', segmentEnd: '9999999999', exampleNo: 'JT 4 0000000000 1', regexPattern: '^JT[0-9]\\d{10}\\d$', segmentTotalLength: '14', segmentCount: '100', hasCheckBit: '是', checkAlgorithm: '算法2', status: '启用', enableTime: '2026-07-18T00:00:00', remainingCount: '99000000', remainingRatio: '99%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138003'], editor: '孙八', editTime: '2026-07-22 14:00:00',
-      changeLogs: [
-        { type: 'create', operator: '孙八', time: '2026-07-15 10:00:00', before: {}, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' } },
-        { type: 'enable', operator: '孙八', time: '2026-07-18 09:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' } },
-        { type: 'update', operator: '孙八', time: '2026-07-20 13:30:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } },
-        { type: 'disable', operator: '孙八', time: '2026-07-21 16:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' } },
-        { type: 'enable', operator: '孙八', time: '2026-07-22 14:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } }
-      ]
-    },
-    // 顺丰国际件: SF(2)+5(1)=3, 14-3=11位, checkBit=否
-    { bizType: '顺丰国际件', entCode: 'SF', regionCode: '5', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'SF 5 00000000000', regexPattern: '^SF[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '65000000000', remainingRatio: '65%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138004'], editor: '--', editTime: '--' },
-    // 开平: JT00(4)+1(1)=5, 14-5=9位, checkBit=否
-    { bizType: '开平', entCode: 'JT00', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 1 000000000', regexPattern: '^JT00[0-9]\\d{9}$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138005'], editor: '--', editTime: '--' },
-    // VIP: JT00(4)+2(1)=5, checkBit=是, 14-5-1=8位
-    { bizType: 'VIP', entCode: 'JT00', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'VIP-JT00 2 00000000 1', regexPattern: '^(VIP-)?JT00[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法3', status: '启用', enableTime: '2026-07-15T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: 'VIP', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138006'], editor: '王五', editTime: '2026-07-15 11:00:00',
-      changeLogs: [
-        { type: 'create', operator: '王五', time: '2026-07-10 14:00:00', before: {}, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
-        { type: 'update', operator: '王五', time: '2026-07-12 10:30:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
-        { type: 'enable', operator: '王五', time: '2026-07-15 11:00:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'启用' } }
-      ]
-    },
-    // APP: JT00(4)+3(1)=5, 14-5=9位, checkBit=否
-    { bizType: 'APP', entCode: 'JT00', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 3 000000000-1/2', regexPattern: '^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '\\d{1,3}/\\d{1,3}', suffixNullable: '是', warnCount: '1000000', phones: ['13800138007'], editor: '赵六', editTime: '2026-07-28 15:20:00',
-      changeLogs: [
-        { type: 'create', operator: '赵六', time: '2026-07-25 09:00:00', before: {}, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' } },
-        { type: 'update', operator: '赵六', time: '2026-07-28 15:20:00', before: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' }, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'\\d{1,3}/\\d{1,3}',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$',warnCount:'1000000',phones:'13800138007',sendFeishu:'否',status:'未启用' } }
-      ]
-    },
-    // JTM国际件: 66(2)+1(1)=3, 14-3=11位, checkBit=否
-    { bizType: 'JTM国际件', entCode: '66', regionCode: '1', businessType: '是', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: '66 1 00000000000', regexPattern: '^66[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138008'], editor: '--', editTime: '--' },
-    // Shopee: JT(2)+regionCode空(0)=2, 14-2=12位, checkBit=否
-    { bizType: 'Shopee', entCode: 'JT', regionCode: '', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000000', segmentEnd: '999999999999', exampleNo: 'JT 000000000000', regexPattern: '^JT\\d{12}$', segmentTotalLength: '14', segmentCount: '10000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138009'], editor: '--', editTime: '--' },
-    // QR: JT02(4)+1(1)=5, checkBit=是, 14-5-1=8位
-    { bizType: 'QR', entCode: 'JT02', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JT02 1 00000000 1', regexPattern: '^JT02[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-10T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138010'], editor: '钱七', editTime: '2026-07-10 08:30:00',
-      changeLogs: [
-        { type: 'create', operator: '钱七', time: '2026-07-05 11:20:00', before: {}, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' } },
-        { type: 'enable', operator: '钱七', time: '2026-07-10 08:30:00', before: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' }, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'启用' } }
-      ]
-    },
-  ];
+// ===== 数据：共用一份 allData =====
+const data = [
+  { bizType: 'TIKTOK', entCode: 'JX', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JX 3 00000000000', regexPattern: '^JX[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '95000000000', remainingRatio: '95%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138002'], editor: '张三', editTime: '2026-07-25 14:30:00', changeContent: '预警数量由 500000 修改为 1000000',
+    changeLogs: [
+      { type: 'create', operator: '张三', time: '2026-07-20 10:30:00', before: {}, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' } },
+      { type: 'update', operator: '张三', time: '2026-07-25 14:30:00', before: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'500000',phones:'13800138002',sendFeishu:'否',status:'未启用' }, after: { bizType:'TIKTOK',businessType:'否',segmentSource:'JT生成',entCode:'JX',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'1000',segmentStart:'00000000000',segmentEnd:'99999999999',exampleNo:'JX 3 00000000000',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JX[0-9]\\d{11}$',warnCount:'1000000',phones:'13800138002',sendFeishu:'否',status:'未启用' } }
+    ]
+  },
+  { bizType: 'TEMU', entCode: 'JTTT', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JTTT 1 00000000 1', regexPattern: '^JTTT[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-20T00:00:00', remainingCount: '88000000', remainingRatio: '88%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138000'], editor: '李四', editTime: '2026-07-20 16:00:00',
+    changeLogs: [
+      { type: 'create', operator: '李四', time: '2026-07-18 09:15:00', before: {}, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' } },
+      { type: 'enable', operator: '李四', time: '2026-07-20 16:00:00', before: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'未启用' }, after: { bizType:'TEMU',businessType:'否',segmentSource:'JT生成',entCode:'JTTT',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-20 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JTTT 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JTTT[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138000',sendFeishu:'否',status:'启用' } }
+    ]
+  },
+  { bizType: 'SHEIN', entCode: 'JT', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'JT 2 00000000000', regexPattern: '^JT[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '72000000000', remainingRatio: '72%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138001'], editor: '--', editTime: '--' },
+  { bizType: 'Lazada', entCode: 'JT', regionCode: '4', businessType: '否', segmentSource: 'JT生成', segmentStart: '0000000000', segmentEnd: '9999999999', exampleNo: 'JT 4 0000000000 1', regexPattern: '^JT[0-9]\\d{10}\\d$', segmentTotalLength: '14', segmentCount: '100', hasCheckBit: '是', checkAlgorithm: '算法2', status: '启用', enableTime: '2026-07-18T00:00:00', remainingCount: '99000000', remainingRatio: '0.99%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138003'], editor: '孙八', editTime: '2026-07-22 14:00:00',
+    changeLogs: [
+      { type: 'create', operator: '孙八', time: '2026-07-15 10:00:00', before: {}, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' } },
+      { type: 'enable', operator: '孙八', time: '2026-07-18 09:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'未启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' } },
+      { type: 'update', operator: '孙八', time: '2026-07-20 13:30:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'800000',phones:'13800138003',sendFeishu:'否',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } },
+      { type: 'disable', operator: '孙八', time: '2026-07-21 16:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' } },
+      { type: 'enable', operator: '孙八', time: '2026-07-22 14:00:00', before: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'禁用' }, after: { bizType:'Lazada',businessType:'否',segmentSource:'JT生成',entCode:'JT',regionCode:'4',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法2',enableTime:'2026-07-18 00:00:00',segmentCount:'100',segmentStart:'0000000000',segmentEnd:'9999999999',exampleNo:'JT 4 0000000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT[0-9]\\d{10}\\d$',warnCount:'1000000',phones:'13800138003',sendFeishu:'是',status:'启用' } }
+    ]
+  },
+  { bizType: '顺丰国际件', entCode: 'SF', regionCode: '5', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: 'SF 5 00000000000', regexPattern: '^SF[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '65000000000', remainingRatio: '65%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138004'], editor: '--', editTime: '--' },
+  { bizType: '开平', entCode: 'JT00', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 1 000000000', regexPattern: '^JT00[0-9]\\d{9}$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138005'], editor: '--', editTime: '--' },
+  { bizType: 'VIP', entCode: 'JT00', regionCode: '2', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'VIP-JT00 2 00000000 1', regexPattern: '^(VIP-)?JT00[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法3', status: '启用', enableTime: '2026-07-15T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: 'VIP', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138006'], editor: '王五', editTime: '2026-07-15 11:00:00',
+    changeLogs: [
+      { type: 'create', operator: '王五', time: '2026-07-10 14:00:00', before: {}, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
+      { type: 'update', operator: '王五', time: '2026-07-12 10:30:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' } },
+      { type: 'enable', operator: '王五', time: '2026-07-15 11:00:00', before: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'未启用' }, after: { bizType:'VIP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'2',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法3',enableTime:'2026-07-15 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'VIP-JT00 2 00000000 1',prefix:'VIP',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^(VIP-)?JT00[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138006',sendFeishu:'是',status:'启用' } }
+    ]
+  },
+  { bizType: 'APP', entCode: 'JT00', regionCode: '3', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000', segmentEnd: '999999999', exampleNo: 'JT00 3 000000000-1/2', regexPattern: '^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$', segmentTotalLength: '14', segmentCount: '10', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '\\d{1,3}/\\d{1,3}', suffixNullable: '是', warnCount: '1000000', phones: ['13800138007'], editor: '赵六', editTime: '2026-07-28 15:20:00',
+    changeLogs: [
+      { type: 'create', operator: '赵六', time: '2026-07-25 09:00:00', before: {}, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' } },
+      { type: 'update', operator: '赵六', time: '2026-07-28 15:20:00', before: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}$',warnCount:'500000',phones:'13800138007',sendFeishu:'否',status:'未启用' }, after: { bizType:'APP',businessType:'否',segmentSource:'JT生成',entCode:'JT00',regionCode:'3',segmentTotalLength:'14',hasCheckBit:'否',checkAlgorithm:'',enableTime:'2026-07-30 00:00:00',segmentCount:'10',segmentStart:'000000000',segmentEnd:'999999999',exampleNo:'JT00 3 000000000-1/2',prefix:'',prefixNullable:'是',suffix:'\\d{1,3}/\\d{1,3}',suffixNullable:'是',regexPattern:'^JT00[0-9]\\d{9}(-\\d{1,3}/\\d{1,3})?$',warnCount:'1000000',phones:'13800138007',sendFeishu:'否',status:'未启用' } }
+    ]
+  },
+  { bizType: 'JTM国际件', entCode: '66', regionCode: '1', businessType: '是', segmentSource: 'JT生成', segmentStart: '00000000000', segmentEnd: '99999999999', exampleNo: '66 1 00000000000', regexPattern: '^66[0-9]\\d{11}$', segmentTotalLength: '14', segmentCount: '1000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138008'], editor: '--', editTime: '--' },
+  { bizType: 'Shopee', entCode: 'JT', regionCode: '', businessType: '否', segmentSource: 'JT生成', segmentStart: '000000000000', segmentEnd: '999999999999', exampleNo: 'JT 000000000000', regexPattern: '^JT\\d{12}$', segmentTotalLength: '14', segmentCount: '10000', hasCheckBit: '否', checkAlgorithm: '', status: '未启用', enableTime: '2026-07-30T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138009'], editor: '--', editTime: '--' },
+  { bizType: 'QR', entCode: 'JT02', regionCode: '1', businessType: '否', segmentSource: 'JT生成', segmentStart: '00000000', segmentEnd: '99999999', exampleNo: 'JT02 1 00000000 1', regexPattern: '^JT02[0-9]\\d{8}\\d$', segmentTotalLength: '14', segmentCount: '1', hasCheckBit: '是', checkAlgorithm: '算法1', status: '启用', enableTime: '2026-07-10T00:00:00', remainingCount: '100000000', remainingRatio: '100%', prefix: '', prefixNullable: '是', suffix: '', suffixNullable: '是', warnCount: '1000000', phones: ['13800138010'], editor: '钱七', editTime: '2026-07-10 08:30:00',
+    changeLogs: [
+      { type: 'create', operator: '钱七', time: '2026-07-05 11:20:00', before: {}, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' } },
+      { type: 'enable', operator: '钱七', time: '2026-07-10 08:30:00', before: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'未启用' }, after: { bizType:'QR',businessType:'否',segmentSource:'JT生成',entCode:'JT02',regionCode:'1',segmentTotalLength:'14',hasCheckBit:'是',checkAlgorithm:'算法1',enableTime:'2026-07-10 00:00:00',segmentCount:'1',segmentStart:'00000000',segmentEnd:'99999999',exampleNo:'JT02 1 00000000 1',prefix:'',prefixNullable:'是',suffix:'',suffixNullable:'是',regexPattern:'^JT02[0-9]\\d{8}\\d$',warnCount:'1000000',phones:'13800138010',sendFeishu:'否',status:'启用' } }
+    ]
+  },
+];
 
-  // 渲染表格
-  function renderTable() {
-    const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = data.map((row, idx) => `
-      <tr>
-        <td class="col-index">${idx + 1}</td>
-        <td>${row.bizType}</td>
-        <td>${row.businessType || ''}</td>
-        <td>${row.segmentSource || ''}</td>
-        <td>${row.entCode}</td>
-        <td>${row.regionCode || '-'}</td>
-        <td>${row.segmentTotalLength}</td>
-        <td>${row.hasCheckBit}</td>
-        <td>${row.checkAlgorithm || '-'}</td>
-        <td><span class="status-text status-${row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending'}">${row.status || '未启用'}</span></td>
-        <td>${row.segmentCount}</td>
-        <td>${row.segmentStart}</td>
-        <td>${row.segmentEnd}</td>
-        <td>${row.exampleNo}</td>
-        <td>${row.prefix || '-'}</td>
-        <td>${row.suffix || '-'}</td>
-        <td class="progress-cell">
-          <div class="progress-count">
-            <span>${row.remainingCount}</span>
-            <span class="progress-pct">${row.remainingRatio}</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill ${(function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio)}" style="width:${row.remainingRatio}"></div>
-          </div>
-        </td>
-        <td>${row.warnCount}</td>
-        <td>${row.phones.join(',')}</td>
-        <td>${row.editor}</td>
-        <td>${row.editTime}</td>
-        <td class="col-action">
-          <a class="icon-btn icon-view" onclick="openViewModal(${idx})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
-            <span class="tip">查看</span>
-          </a>
-          <a class="icon-btn icon-edit" onclick="openEditModal(${idx})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="tip">修改</span>
-          </a>
-          ${row.status !== '启用' ? `
-          <a class="icon-btn icon-enable" onclick="enableRecord(${idx})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="tip">启用</span>
-          </a>` : `
-          <a class="icon-btn icon-disable" onclick="openDisableConfirm(${idx})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="tip">禁用</span>
-          </a>`}
-          <a class="icon-btn icon-delete" onclick="openDeleteConfirm(${idx})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="tip">删除</span>
-          </a>
-        </td>
-      </tr>
-    `).join('');
+// 看板使用的别名
+const allData = data;
+
+// ===== 工具函数 =====
+function formatNumber(num) {
+  num = parseInt(num, 10);
+  if (num >= 100000000) {
+    const yi = num / 100000000;
+    return yi % 1 === 0 ? yi + '亿' : yi.toFixed(1) + '亿';
   }
-  renderTable();
+  if (num >= 10000) {
+    const wan = num / 10000;
+    return wan % 1 === 0 ? wan + '万' : wan.toFixed(1) + '万';
+  }
+  return num.toLocaleString();
+}
 
-  // Toast
-  function toast(message, type='info') {
-    const c = document.getElementById('toastContainer');
-    const t = document.createElement('div');
-    t.className = `toast ${type}`;
-    t.textContent = message;
-    c.appendChild(t);
-    setTimeout(() => { t.remove(); }, 2500);
+function formatNumberRaw(num) {
+  return parseInt(num, 10).toLocaleString();
+}
+
+// ===== 看板：生成近7日模拟消耗数据 =====
+function generateDailyConsumption(row) {
+  const segmentCount = parseInt(row.segmentCount, 10) * 100000000;
+  const remainingCount = parseInt(row.remainingCount, 10);
+  const totalConsumed = segmentCount - remainingCount;
+
+  const seed = row.bizType.charCodeAt(0) + row.bizType.charCodeAt(row.bizType.length - 1);
+  let seedVal = seed;
+
+  function seededRandom() {
+    seedVal = (seedVal * 16807 + 0) % 2147483647;
+    return (seedVal - 1) / 2147483646;
   }
 
-  // 表单 Tag 输入
-  function bindTagInput(inputId, tagsId, hiddenId) {
-    const input = document.getElementById(inputId);
-    const tagsEl = document.getElementById(tagsId);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ',' || e.key === '，' || e.key === ' ') {
-        e.preventDefault();
-        const v = input.value.trim();
-        if (!v) return;
-        addTag(v, tagsEl, input, hiddenId);
-        input.value = '';
-      } else if (e.key === 'Backspace' && !input.value) {
-        const items = tagsEl.querySelectorAll('.tag-item');
-        if (items.length) items[items.length - 1].remove();
-      }
+  const today = new Date();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = (d.getMonth() + 1).toString().padStart(2, '0') + '-' + d.getDate().toString().padStart(2, '0');
+    days.push({ date: dateStr });
+  }
+
+  if (totalConsumed <= 0) {
+    days.forEach(d => { d.value = Math.floor(seededRandom() * 500); });
+  } else {
+    const avgDaily = totalConsumed / 7;
+    days.forEach((d, idx) => {
+      const trendFactor = 0.5 + (idx / 6) * 0.5;
+      const noise = 0.7 + seededRandom() * 0.6;
+      d.value = Math.round(avgDaily * trendFactor * noise);
+      if (d.value < 0) d.value = 0;
     });
-    input.addEventListener('blur', () => {
+  }
+
+  return days;
+}
+
+// ===== 看板：Sparkline SVG 生成 =====
+function generateSparklinePath(values) {
+  if (values.length === 0) return '';
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  const range = max - min || 1;
+  const w = 100;
+  const h = 60;
+  const step = w / (values.length - 1);
+  let d = '';
+  const points = [];
+  values.forEach((v, i) => {
+    const x = (i * step).toFixed(1);
+    const y = (h - ((v - min) / range) * (h - 8) - 4).toFixed(1);
+    d += (i === 0 ? 'M' : 'L') + x + ' ' + y + ' ';
+    points.push({ x: x, y: y });
+  });
+  let fillD = d + 'L' + w + ' ' + h + ' L0 ' + h + ' Z';
+  return { line: d, fill: fillD, points: points };
+}
+
+function getHealthLevel(ratio) {
+  const r = parseInt(ratio, 10);
+  if (r > 70) return 'green';
+  if (r > 30) return 'orange';
+  return 'red';
+}
+
+function getDaysClass(days) {
+  if (days > 180) return 'days-safe';
+  if (days > 60) return 'days-warn';
+  return 'days-danger';
+}
+
+function renderSparklineSVG(dailyData, color) {
+  const values = dailyData.map(function(d) { return d.value; });
+  const { line, fill, points } = generateSparklinePath(values);
+  let circles = '';
+  dailyData.forEach(function(d, i) {
+    const p = points[i];
+    circles += '<g class="spark-point" onmouseenter="showSparkTip(evt, \'' + d.date + '\', ' + d.value + ')" onmousemove="moveSparkTip(evt)" onmouseleave="hideSparkTip()">' +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="transparent" class="spark-hit"/>' +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" fill="' + color + '" stroke="#fff" stroke-width="1.5" class="spark-dot"/>' +
+      '</g>';
+  });
+  return '<svg viewBox="0 0 100 60" preserveAspectRatio="none" style="width:100%;height:100%;display:block;overflow:visible">' +
+    '<path d="' + fill + '" fill="' + color + '" opacity="0.1"/>' +
+    '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+    circles +
+    '</svg>';
+}
+
+function showSparkTip(evt, date, value) {
+  var tip = document.getElementById('sparkTip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'sparkTip';
+    tip.className = 'spark-tip';
+    document.body.appendChild(tip);
+  }
+  tip.innerHTML = '<div class="spark-tip-date">' + date + '</div><div class="spark-tip-value">使用号段：' + formatNumberRaw(value) + '</div>';
+  tip.style.display = 'block';
+  moveSparkTip(evt);
+}
+
+function moveSparkTip(evt) {
+  var tip = document.getElementById('sparkTip');
+  if (!tip) return;
+  var x = evt.clientX + 12;
+  var y = evt.clientY - 44;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+
+function hideSparkTip() {
+  var tip = document.getElementById('sparkTip');
+  if (tip) tip.style.display = 'none';
+}
+
+// ===== 看板渲染 =====
+function renderDashboard() {
+  var dashboardData = allData.filter(function(row) { return row.segmentSource === 'JT生成' && row.status === '启用'; });
+  var container = document.getElementById('dashboardRow');
+
+  if (dashboardData.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="flex:1;padding:30px 20px">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>' +
+      '<div class="empty-title">暂无启用的 JT 生成号段</div>' +
+      '<div class="empty-desc">请在号段管理列表中启用 JT 生成的号段后查看</div>' +
+      '</div>';
+    return;
+  }
+
+  container.innerHTML = dashboardData.map(function(row) {
+    var health = getHealthLevel(row.remainingRatio);
+    var dailyData = generateDailyConsumption(row);
+    var total7 = dailyData.reduce(function(s, d) { return s + d.value; }, 0);
+    var avgDaily = Math.round(total7 / 7);
+    var remainingCount = parseInt(row.remainingCount, 10);
+    var estimatedDays = avgDaily > 0 ? Math.ceil(remainingCount / avgDaily) : 9999;
+    var daysClass = getDaysClass(estimatedDays);
+    var sparkColor = health === 'green' ? '#10B981' : health === 'orange' ? '#F59E0B' : '#EF4444';
+    var ratioColor = health === 'green' ? 'var(--color-success)' : health === 'orange' ? 'var(--color-warning)' : 'var(--color-danger)';
+    return '<div class="spark-card health-' + health + '">' +
+      '<div class="spark-header">' +
+        '<span class="spark-name">' + row.bizType + '</span>' +
+        '' +
+      '</div>' +
+      '<div class="spark-body">' +
+        '<div class="spark-cell"><span class="clabel">总量</span><span class="cvalue">' + formatNumber(parseInt(row.segmentCount, 10) * 100000000) + '</span></div>' +
+        '<div class="spark-cell"><span class="clabel">剩余号段</span><span class="cvalue"><span class="count">' + formatNumber(row.remainingCount) + '</span><span class="pct" style="color:' + ratioColor + '">' + row.remainingRatio + '</span></span></div>' +
+        '<div class="spark-cell"><span class="clabel">近7日日均使用号段</span><span class="cvalue">' + formatNumber(avgDaily) + '</span></div>' +
+        '<div class="spark-cell"><span class="clabel">预估剩余天数</span><span class="cvalue"><span class="days ' + daysClass + '">' + (estimatedDays >= 9999 ? '> 9999' : formatNumberRaw(estimatedDays)) + ' 天</span></span></div>' +
+        '<div class="spark-cell span-2"><span class="clabel">示例单号</span><span class="cvalue"><mono title="' + row.exampleNo + '">' + row.exampleNo + '</mono></span></div>' +
+      '</div>' +
+      '<div class="spark-chart-row">' +
+        renderSparklineSVG(dailyData, sparkColor) +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// ===== 表格渲染 =====
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = data.map((row, idx) => `
+    <tr>
+      <td class="col-index">${idx + 1}</td>
+      <td>${row.bizType}</td>
+      <td>${row.businessType || ''}</td>
+      <td>${row.segmentSource || ''}</td>
+      <td>${row.entCode}</td>
+      <td>${row.regionCode || '-'}</td>
+      <td>${row.segmentTotalLength}</td>
+      <td>${row.hasCheckBit}</td>
+      <td>${row.checkAlgorithm || '-'}</td>
+      <td><span class="status-text status-${row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending'}">${row.status || '未启用'}</span></td>
+      <td>${row.segmentCount}</td>
+      <td>${row.segmentStart}</td>
+      <td>${row.segmentEnd}</td>
+      <td>${row.exampleNo}</td>
+      <td>${row.prefix || '-'}</td>
+      <td>${row.suffix || '-'}</td>
+      <td class="progress-cell">
+        <div class="progress-count">
+          <span>${row.remainingCount}</span>
+          <span class="progress-pct">${row.remainingRatio}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${(function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio)}" style="width:${row.remainingRatio}"></div>
+        </div>
+      </td>
+      <td>${row.warnCount}</td>
+      <td>${row.phones.join(',')}</td>
+      <td>${row.editor}</td>
+      <td>${row.editTime}</td>
+      <td class="col-action">
+        <a class="icon-btn icon-view" onclick="openViewModal(${idx})">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="tip">查看</span>
+        </a>
+        <a class="icon-btn icon-edit" onclick="openEditModal(${idx})">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="tip">修改</span>
+        </a>
+        ${row.status !== '启用' ? `
+        <a class="icon-btn icon-enable" onclick="enableRecord(${idx})">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="tip">启用</span>
+        </a>` : `
+        <a class="icon-btn icon-disable" onclick="openDisableConfirm(${idx})">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="tip">禁用</span>
+        </a>`}
+        <a class="icon-btn icon-delete" onclick="openDeleteConfirm(${idx})">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="tip">删除</span>
+        </a>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== Toast =====
+function toast(message, type) {
+  type = type || 'info';
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = message;
+  c.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+// ===== Tag 输入 =====
+function bindTagInput(inputId, tagsId, hiddenId) {
+  const input = document.getElementById(inputId);
+  const tagsEl = document.getElementById(tagsId);
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ',' || e.key === '，' || e.key === ' ') {
+      e.preventDefault();
       const v = input.value.trim();
-      if (v) { addTag(v, tagsEl, input, hiddenId); input.value = ''; }
-    });
-  }
-  function addTag(v, tagsEl, input, hiddenId) {
-    if (tagsEl.querySelectorAll('.tag-item').length >= 10) {
-      toast('最多可输入 10 个', 'error'); return;
-    }
-    const item = document.createElement('span');
-    item.className = 'tag-item';
-    item.innerHTML = `<span>${v}</span><span class="tag-close" title="移除">×</span>`;
-    item.querySelector('.tag-close').onclick = () => item.remove();
-    tagsEl.insertBefore(item, input);
-  }
-
-  bindTagInput('phoneInput', 'phoneTags');
-
-  // 表单模态
-  let editingIndex = -1;
-
-  // ===== 可搜索下拉框（订单来源）=====
-  const orderSourceOptions = ['TIKTOK', 'TEMU', 'SHEIN', 'VIP', 'APP'];
-  const bizTypeSelect = document.getElementById('bizTypeSelect');
-  const bizTypeInput = document.getElementById('bizType');
-  const bizTypeSearch = document.getElementById('bizTypeSearch');
-  const bizTypeList = document.getElementById('bizTypeList');
-
-  function setBizTypeValue(val) {
-    bizTypeInput.value = val || '';
-    renderBizTypeOptions('');
-  }
-
-  function renderBizTypeOptions(keyword) {
-    const filtered = orderSourceOptions.filter(opt =>
-      !keyword || opt.toLowerCase().includes(keyword.toLowerCase())
-    );
-    const currentVal = bizTypeInput.value;
-    if (filtered.length === 0) {
-      bizTypeList.innerHTML = '<div class="ss-empty">无匹配数据</div>';
-      return;
-    }
-    bizTypeList.innerHTML = filtered.map(opt =>
-      `<div class="ss-option${opt === currentVal ? ' active' : ''}" data-value="${opt}">${opt}</div>`
-    ).join('');
-    bizTypeList.querySelectorAll('.ss-option').forEach(el => {
-      el.addEventListener('click', () => {
-        bizTypeInput.value = el.dataset.value;
-        bizTypeSelect.classList.remove('open');
-        bizTypeSearch.value = '';
-        renderBizTypeOptions('');
-      });
-    });
-  }
-
-  bizTypeInput.addEventListener('click', () => {
-    const isOpen = bizTypeSelect.classList.contains('open');
-    document.querySelectorAll('.search-select.open').forEach(s => s.classList.remove('open'));
-    if (!isOpen) {
-      renderBizTypeOptions('');
-      bizTypeSelect.classList.add('open');
-      setTimeout(() => bizTypeSearch.focus(), 50);
+      if (!v) return;
+      addTag(v, tagsEl, input, hiddenId);
+      input.value = '';
+    } else if (e.key === 'Backspace' && !input.value) {
+      const items = tagsEl.querySelectorAll('.tag-item');
+      if (items.length) items[items.length - 1].remove();
     }
   });
-  bizTypeSearch.addEventListener('input', () => {
-    renderBizTypeOptions(bizTypeSearch.value.trim());
+  input.addEventListener('blur', function() {
+    const v = input.value.trim();
+    if (v) { addTag(v, tagsEl, input, hiddenId); input.value = ''; }
   });
-  // 点击外部关闭
-  document.addEventListener('click', (e) => {
-    if (!bizTypeSelect.contains(e.target)) {
+}
+function addTag(v, tagsEl, input, hiddenId) {
+  if (tagsEl.querySelectorAll('.tag-item').length >= 10) {
+    toast('最多可输入 10 个', 'error'); return;
+  }
+  const item = document.createElement('span');
+  item.className = 'tag-item';
+  item.innerHTML = '<span>' + v + '</span><span class="tag-close" title="移除">x</span>';
+  item.querySelector('.tag-close').onclick = function() { item.remove(); };
+  tagsEl.insertBefore(item, input);
+}
+
+bindTagInput('phoneInput', 'phoneTags');
+
+// ===== 表单模态 =====
+let editingIndex = -1;
+
+// 可搜索下拉框（订单来源）
+const orderSourceOptions = ['TIKTOK', 'TEMU', 'SHEIN', 'VIP', 'APP'];
+const bizTypeSelect = document.getElementById('bizTypeSelect');
+const bizTypeInput = document.getElementById('bizType');
+const bizTypeSearch = document.getElementById('bizTypeSearch');
+const bizTypeList = document.getElementById('bizTypeList');
+
+function setBizTypeValue(val) {
+  bizTypeInput.value = val || '';
+  renderBizTypeOptions('');
+}
+
+function renderBizTypeOptions(keyword) {
+  const filtered = orderSourceOptions.filter(function(opt) {
+    return !keyword || opt.toLowerCase().includes(keyword.toLowerCase());
+  });
+  const currentVal = bizTypeInput.value;
+  if (filtered.length === 0) {
+    bizTypeList.innerHTML = '<div class="ss-empty">无匹配数据</div>';
+    return;
+  }
+  bizTypeList.innerHTML = filtered.map(function(opt) {
+    return '<div class="ss-option' + (opt === currentVal ? ' active' : '') + '" data-value="' + opt + '">' + opt + '</div>';
+  }).join('');
+  bizTypeList.querySelectorAll('.ss-option').forEach(function(el) {
+    el.addEventListener('click', function() {
+      bizTypeInput.value = el.dataset.value;
       bizTypeSelect.classList.remove('open');
-    }
+      bizTypeSearch.value = '';
+      renderBizTypeOptions('');
+    });
   });
+}
 
-  function openAddModal() {
-    editingIndex = -1;
-    document.getElementById('formTitle').textContent = '号段维护/新增';
-    setBizTypeValue('');
-    document.getElementById('entCode').value = 'JT';
-    document.getElementById('entCode').readOnly = false;
-    document.getElementById('regionCode').value = '';
-    document.getElementById('regionCode').readOnly = false;
-    document.getElementById('businessType').value = '否';
-    document.getElementById('businessType').disabled = false;
-    document.getElementById('segmentSource').value = '平台生成';
-    document.getElementById('segmentSource').disabled = false;
+bizTypeInput.addEventListener('click', function() {
+  const isOpen = bizTypeSelect.classList.contains('open');
+  document.querySelectorAll('.search-select.open').forEach(function(s) { s.classList.remove('open'); });
+  if (!isOpen) {
+    renderBizTypeOptions('');
+    bizTypeSelect.classList.add('open');
+    setTimeout(function() { bizTypeSearch.focus(); }, 50);
+  }
+});
+bizTypeSearch.addEventListener('input', function() {
+  renderBizTypeOptions(bizTypeSearch.value.trim());
+});
+document.addEventListener('click', function(e) {
+  if (!bizTypeSelect.contains(e.target)) {
+    bizTypeSelect.classList.remove('open');
+  }
+});
+
+function openAddModal() {
+  editingIndex = -1;
+  document.getElementById('formTitle').textContent = '号段维护/新增';
+  setBizTypeValue('');
+  document.getElementById('entCode').value = 'JT';
+  document.getElementById('entCode').readOnly = false;
+  document.getElementById('regionCode').value = '';
+  document.getElementById('regionCode').readOnly = false;
+  document.getElementById('businessType').value = '否';
+  document.getElementById('businessType').disabled = false;
+  document.getElementById('segmentSource').value = '平台生成';
+  document.getElementById('segmentSource').disabled = false;
+  document.getElementById('segmentCount').value = '';
+  document.getElementById('checkBit').value = '否';
+  document.getElementById('checkBit').disabled = false;
+  toggleCheckAlgorithm();
+  document.getElementById('segmentTotalLength').value = '';
+  document.getElementById('segmentTotalLength').readOnly = false;
+  document.getElementById('segmentStart').value = '';
+  document.getElementById('segmentEnd').value = '';
+  document.getElementById('warnCount').value = '';
+  document.getElementById('sendFeishu').checked = false;
+  document.getElementById('checkAlgorithm').value = '';
+  document.getElementById('checkAlgorithm').disabled = false;
+  document.getElementById('checkAlgorithmItem').style.display = 'none';
+  document.getElementById('exampleItem').style.display = '';
+  document.getElementById('exampleNo').value = '';
+  document.getElementById('regexPattern').value = '';
+  document.getElementById('startHint').style.display = '';
+  document.getElementById('endHint').style.display = '';
+  const today = new Date();
+  document.getElementById('enableTime').value = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0') + 'T' + String(today.getHours()).padStart(2,'0') + ':' + String(today.getMinutes()).padStart(2,'0') + ':' + String(today.getSeconds()).padStart(2,'0');
+  document.getElementById('prefix').value = '';
+  document.getElementById('prefix').readOnly = false;
+  document.getElementById('prefixNullable').value = '是';
+  document.getElementById('prefixNullable').disabled = false;
+  document.getElementById('suffix').value = '';
+  document.getElementById('suffix').readOnly = false;
+  document.getElementById('suffixNullable').value = '是';
+  document.getElementById('suffixNullable').disabled = false;
+  clearTags('phoneTags', 'phoneInput');
+  document.getElementById('formModal').classList.add('show');
+}
+
+function openEditModal(idx) {
+  editingIndex = idx;
+  const row = data[idx];
+  document.getElementById('formTitle').textContent = '修改';
+  setBizTypeValue(row.bizType);
+  document.getElementById('entCode').value = row.entCode;
+  document.getElementById('entCode').readOnly = true;
+  document.getElementById('regionCode').value = row.regionCode;
+  document.getElementById('regionCode').readOnly = true;
+  document.getElementById('businessType').value = row.businessType || '';
+  document.getElementById('businessType').disabled = true;
+  document.getElementById('segmentSource').value = row.segmentSource || '';
+  document.getElementById('segmentSource').disabled = true;
+  document.getElementById('segmentCount').value = row.segmentCount;
+  document.getElementById('checkBit').value = row.hasCheckBit || '是';
+  document.getElementById('checkBit').disabled = true;
+  document.getElementById('segmentTotalLength').value = row.segmentTotalLength || '';
+  document.getElementById('segmentTotalLength').readOnly = true;
+  document.getElementById('segmentStart').value = row.segmentStart;
+  document.getElementById('segmentStart').readOnly = true;
+  document.getElementById('segmentEnd').value = row.segmentEnd;
+  document.getElementById('segmentEnd').readOnly = true;
+  document.getElementById('exampleNo').value = row.exampleNo;
+  document.getElementById('regexPattern').value = row.regexPattern || '';
+  document.getElementById('prefix').value = row.prefix || '';
+  document.getElementById('prefix').readOnly = false;
+  document.getElementById('prefixNullable').value = row.prefixNullable || '是';
+  document.getElementById('prefixNullable').disabled = false;
+  document.getElementById('suffix').value = row.suffix || '';
+  document.getElementById('suffix').readOnly = false;
+  document.getElementById('suffixNullable').value = row.suffixNullable || '是';
+  document.getElementById('suffixNullable').disabled = false;
+  document.getElementById('exampleItem').style.display = '';
+  document.getElementById('startHint').style.display = 'none';
+  document.getElementById('endHint').style.display = 'none';
+  document.getElementById('warnCount').value = row.warnCount;
+  document.getElementById('sendFeishu').checked = row.sendFeishu || false;
+  document.getElementById('checkAlgorithm').value = row.checkAlgorithm || '';
+  document.getElementById('checkAlgorithm').disabled = true;
+  document.getElementById('enableTime').value = row.enableTime || '';
+  if (row.status === '启用') {
+    document.getElementById('enableTime').disabled = true;
+  } else {
+    document.getElementById('enableTime').disabled = false;
+  }
+  toggleCheckAlgorithm();
+  setTags('phoneTags', 'phoneInput', row.phones);
+  document.getElementById('formModal').classList.add('show');
+}
+
+function clearTags(tagsId, inputId) {
+  const tagsEl = document.getElementById(tagsId);
+  tagsEl.querySelectorAll('.tag-item').forEach(function(el) { el.remove(); });
+  document.getElementById(inputId).value = '';
+}
+function setTags(tagsId, inputId, list) {
+  const tagsEl = document.getElementById(tagsId);
+  const input = document.getElementById(inputId);
+  tagsEl.querySelectorAll('.tag-item').forEach(function(el) { el.remove(); });
+  list.forEach(function(v) { addTag(v, tagsEl, input); });
+}
+
+function closeFormModal() {
+  document.getElementById('formModal').classList.remove('show');
+}
+
+function updateExampleNo() {
+  const entCode = document.getElementById('entCode').value.trim();
+  const regionCode = document.getElementById('regionCode').value.trim();
+  const checkBit = document.getElementById('checkBit').value;
+  const segmentStart = document.getElementById('segmentStart').value;
+  const prefix = document.getElementById('prefix').value.trim();
+  const suffix = document.getElementById('suffix').value.trim();
+  if (!entCode || !segmentStart) {
+    document.getElementById('exampleNo').value = '';
+    return;
+  }
+  const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
+  const codePart = regionCode ? entCode + ' ' + regionCode : entCode;
+  const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
+  const exampleNo = prefixPart + codePart + ' ' + segmentStart + (checkBit === '是' ? ' 1' : '') + suffixPart;
+  document.getElementById('exampleNo').value = exampleNo;
+}
+
+function updateRegexPattern() {
+  const entCode = document.getElementById('entCode').value.trim();
+  const regionCode = document.getElementById('regionCode').value.trim();
+  const checkBit = document.getElementById('checkBit').value;
+  const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
+  const prefix = document.getElementById('prefix').value.trim();
+  const prefixNullable = document.getElementById('prefixNullable').value;
+  const suffix = document.getElementById('suffix').value.trim();
+  const suffixNullable = document.getElementById('suffixNullable').value;
+  if (!entCode || !totalLen) {
+    document.getElementById('regexPattern').value = '';
+    return;
+  }
+  let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
+  if (checkBit === '是') { available -= 1; }
+  if (available <= 0) {
+    document.getElementById('regexPattern').value = '';
+    return;
+  }
+  function escapeOrUse(val) {
+    if (val.includes('\\')) return val;
+    return val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  const escCode = entCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let core = escCode;
+  if (regionCode) { core += '[0-9]'; }
+  core += '\\d{' + available + '}';
+  if (checkBit === '是') { core += '\\d'; }
+  let pattern = '^';
+  if (prefix) {
+    const p = escapeOrUse(prefix) + '-';
+    pattern += prefixNullable === '是' ? '(' + p + ')?' : p;
+  }
+  pattern += core;
+  if (suffix) {
+    const s = '-' + escapeOrUse(suffix);
+    pattern += suffixNullable === '是' ? '(' + s + ')?' : s;
+  }
+  pattern += '$';
+  document.getElementById('regexPattern').value = pattern;
+}
+
+function calcSegmentCount() {
+  const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
+  const entCode = document.getElementById('entCode').value;
+  const regionCode = document.getElementById('regionCode').value;
+  const checkBit = document.getElementById('checkBit').value;
+  if (!totalLen || !entCode) {
     document.getElementById('segmentCount').value = '';
-    document.getElementById('checkBit').value = '否';
-    document.getElementById('checkBit').disabled = false;
-    toggleCheckAlgorithm();
-    document.getElementById('segmentTotalLength').value = '';
-    document.getElementById('segmentTotalLength').readOnly = false;
     document.getElementById('segmentStart').value = '';
     document.getElementById('segmentEnd').value = '';
-    document.getElementById('warnCount').value = '';
-    document.getElementById('sendFeishu').checked = false;
-    document.getElementById('checkAlgorithm').value = '';
-    document.getElementById('checkAlgorithm').disabled = false;
-    document.getElementById('checkAlgorithmItem').style.display = 'none';
-    document.getElementById('exampleItem').style.display = '';
-    document.getElementById('exampleNo').value = '';
+    return;
+  }
+  let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
+  if (checkBit === '是') { available -= 1; }
+  if (available > 0) {
+    document.getElementById('segmentCount').value = Math.pow(10, available) / Math.pow(10, 8);
+    document.getElementById('segmentStart').value = '0'.repeat(available);
+    document.getElementById('segmentEnd').value = '9'.repeat(available);
+    updateExampleNo();
+    updateRegexPattern();
+  } else {
+    document.getElementById('segmentCount').value = '';
+    document.getElementById('segmentStart').value = '';
+    document.getElementById('segmentEnd').value = '';
     document.getElementById('regexPattern').value = '';
-    document.getElementById('startHint').style.display = '';
-    document.getElementById('endHint').style.display = '';
-    // 生效时间默认当日时分秒
-    const today = new Date();
-    document.getElementById('enableTime').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}T${String(today.getHours()).padStart(2,'0')}:${String(today.getMinutes()).padStart(2,'0')}:${String(today.getSeconds()).padStart(2,'0')}`;
-    document.getElementById('prefix').value = '';
-    document.getElementById('prefix').readOnly = false;
-    document.getElementById('prefixNullable').value = '是';
-    document.getElementById('prefixNullable').disabled = false;
-    document.getElementById('suffix').value = '';
-    document.getElementById('suffix').readOnly = false;
-    document.getElementById('suffixNullable').value = '是';
-    document.getElementById('suffixNullable').disabled = false;
-    clearTags('phoneTags', 'phoneInput');
-    document.getElementById('formModal').classList.add('show');
   }
+}
 
-  function openEditModal(idx) {
-    editingIndex = idx;
-    const row = data[idx];
-    document.getElementById('formTitle').textContent = '修改';
-    setBizTypeValue(row.bizType);
-    document.getElementById('entCode').value = row.entCode;
-    document.getElementById('entCode').readOnly = true;
-    document.getElementById('regionCode').value = row.regionCode;
-    document.getElementById('regionCode').readOnly = true;
-    document.getElementById('businessType').value = row.businessType || '';
-    document.getElementById('businessType').disabled = true;
-    document.getElementById('segmentSource').value = row.segmentSource || '';
-    document.getElementById('segmentSource').disabled = true;
-    document.getElementById('segmentCount').value = row.segmentCount;
-    document.getElementById('checkBit').value = row.hasCheckBit || '是';
-    document.getElementById('checkBit').disabled = true;
-    document.getElementById('segmentTotalLength').value = row.segmentTotalLength || '';
-    document.getElementById('segmentTotalLength').readOnly = true;
-    document.getElementById('segmentStart').value = row.segmentStart;
-    document.getElementById('segmentStart').readOnly = true;
-    document.getElementById('segmentEnd').value = row.segmentEnd;
-    document.getElementById('segmentEnd').readOnly = true;
-    document.getElementById('exampleNo').value = row.exampleNo;
-    document.getElementById('regexPattern').value = row.regexPattern || '';
-    document.getElementById('prefix').value = row.prefix || '';
-    document.getElementById('prefix').readOnly = false;
-    document.getElementById('prefixNullable').value = row.prefixNullable || '是';
-    document.getElementById('prefixNullable').disabled = false;
-    document.getElementById('suffix').value = row.suffix || '';
-    document.getElementById('suffix').readOnly = false;
-    document.getElementById('suffixNullable').value = row.suffixNullable || '是';
-    document.getElementById('suffixNullable').disabled = false;
-    document.getElementById('exampleItem').style.display = '';
-    document.getElementById('startHint').style.display = 'none';
-    document.getElementById('endHint').style.display = 'none';
-    document.getElementById('warnCount').value = row.warnCount;
-    document.getElementById('sendFeishu').checked = row.sendFeishu || false;
-    document.getElementById('checkAlgorithm').value = row.checkAlgorithm || '';
-    document.getElementById('checkAlgorithm').disabled = true;
-    document.getElementById('enableTime').value = row.enableTime || '';
-    // 已启用的号段不允许修改生效时间
-    if (row.status === '启用') {
-      document.getElementById('enableTime').disabled = true;
-    } else {
-      document.getElementById('enableTime').disabled = false;
+function toggleCheckAlgorithm() {
+  const checkBit = document.getElementById('checkBit').value;
+  const item = document.getElementById('checkAlgorithmItem');
+  const checkAlgorithm = document.getElementById('checkAlgorithm');
+  if (checkBit === '是') {
+    item.style.display = '';
+    if (!checkAlgorithm.value && checkAlgorithm.dataset.lastValue) {
+      checkAlgorithm.value = checkAlgorithm.dataset.lastValue;
     }
-    toggleCheckAlgorithm();
-    setTags('phoneTags', 'phoneInput', row.phones);
-    document.getElementById('formModal').classList.add('show');
+  } else {
+    item.style.display = 'none';
+    if (checkAlgorithm.value) {
+      checkAlgorithm.dataset.lastValue = checkAlgorithm.value;
+    }
+    checkAlgorithm.value = '';
   }
+}
 
-  function clearTags(tagsId, inputId) {
-    const tagsEl = document.getElementById(tagsId);
-    tagsEl.querySelectorAll('.tag-item').forEach(el => el.remove());
-    document.getElementById(inputId).value = '';
-  }
-  function setTags(tagsId, inputId, list) {
-    const tagsEl = document.getElementById(tagsId);
-    const input = document.getElementById(inputId);
-    tagsEl.querySelectorAll('.tag-item').forEach(el => el.remove());
-    list.forEach(v => addTag(v, tagsEl, input));
-  }
+// 绑定自动计算事件
+['entCode', 'regionCode', 'segmentTotalLength', 'checkBit'].forEach(function(id) {
+  const el = document.getElementById(id);
+  el.addEventListener('input', calcSegmentCount);
+  el.addEventListener('change', calcSegmentCount);
+});
+['prefix', 'suffix', 'prefixNullable', 'suffixNullable'].forEach(function(id) {
+  const el = document.getElementById(id);
+  el.addEventListener('input', function() { updateExampleNo(); updateRegexPattern(); });
+  el.addEventListener('change', function() { updateExampleNo(); updateRegexPattern(); });
+});
 
-  function closeFormModal() {
-    document.getElementById('formModal').classList.remove('show');
-  }
+function onSaveForm() {
+  const bizType = document.getElementById('bizType').value.trim();
+  const entCode = document.getElementById('entCode').value.trim();
+  const regionCode = document.getElementById('regionCode').value.trim();
+  const businessType = document.getElementById('businessType').value;
+  const segmentSource = document.getElementById('segmentSource').value;
+  const segmentCount = document.getElementById('segmentCount').value;
+  const checkBit = document.getElementById('checkBit').value;
+  const checkAlgorithm = document.getElementById('checkAlgorithm').value;
+  const segmentTotalLength = document.getElementById('segmentTotalLength').value;
+  const segmentStart = document.getElementById('segmentStart').value;
+  const segmentEnd = document.getElementById('segmentEnd').value;
+  const warnCount = document.getElementById('warnCount').value;
+  const sendFeishu = document.getElementById('sendFeishu').checked;
+  const enableTime = document.getElementById('enableTime').value;
+  const regexPattern = document.getElementById('regexPattern').value;
+  const prefix = document.getElementById('prefix').value.trim();
+  const prefixNullable = document.getElementById('prefixNullable').value;
+  const suffix = document.getElementById('suffix').value.trim();
+  const suffixNullable = document.getElementById('suffixNullable').value;
 
-  function updateExampleNo() {
-    const entCode = document.getElementById('entCode').value.trim();
-    const regionCode = document.getElementById('regionCode').value.trim();
-    const checkBit = document.getElementById('checkBit').value;
-    const segmentStart = document.getElementById('segmentStart').value;
-    const prefix = document.getElementById('prefix').value.trim();
-    const suffix = document.getElementById('suffix').value.trim();
-    if (!entCode || !segmentStart) {
-      document.getElementById('exampleNo').value = '';
-      return;
-    }
-    // 示例号段 = [前缀-] + 企业识别码 + 空格 + 业务区分码（如有） + 空格 + 业务号段起 +（有校验位 + 空格 + 1）+ [-后缀]
-    const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
-    const codePart = regionCode ? `${entCode} ${regionCode}` : entCode;
-    const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
-    const exampleNo = prefixPart + `${codePart} ${segmentStart}${checkBit === '是' ? ' 1' : ''}` + suffixPart;
-    document.getElementById('exampleNo').value = exampleNo;
-  }
+  if (!bizType) { toast('请选择订单来源', 'error'); return; }
+  if (!enableTime) { toast('请选择生效时间', 'error'); return; }
+  if (regionCode && !/^[0-9]$/.test(regionCode)) { toast('业务区分码为 0-9 的一位数字', 'error'); return; }
+  if (checkBit === '是' && !checkAlgorithm) { toast('是否有校验位为是时，校验算法为必填', 'error'); return; }
 
-  // 根据基础信息 + 前缀 + 后缀自动生成正则表达式
-  function updateRegexPattern() {
-    const entCode = document.getElementById('entCode').value.trim();
-    const regionCode = document.getElementById('regionCode').value.trim();
-    const checkBit = document.getElementById('checkBit').value;
-    const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
-    const prefix = document.getElementById('prefix').value.trim();
-    const prefixNullable = document.getElementById('prefixNullable').value;
-    const suffix = document.getElementById('suffix').value.trim();
-    const suffixNullable = document.getElementById('suffixNullable').value;
-    if (!entCode || !totalLen) {
-      document.getElementById('regexPattern').value = '';
-      return;
-    }
-    // 计算业务号位数
-    let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
-    if (checkBit === '是') { available -= 1; }
-    if (available <= 0) {
-      document.getElementById('regexPattern').value = '';
-      return;
-    }
-    // 判断值是否为正则（含反斜杠则视为正则原样使用，否则为纯文本需转义）
-    function escapeOrUse(val) {
-      if (val.includes('\\')) return val;
-      return val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-    // 核心正则 = 企业识别码(字面量) + [0-9](如有业务区分码) + \d{N}(业务号位数) + \d(如有校验位)
-    const escCode = entCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    let core = escCode;
-    if (regionCode) { core += '[0-9]'; }
-    core += '\\d{' + available + '}';
-    if (checkBit === '是') { core += '\\d'; }
-    // 组装完整正则：^ + [前缀-](可选/必选) + 核心 + [-后缀](可选/必选) + $
-    let pattern = '^';
-    if (prefix) {
-      const p = escapeOrUse(prefix) + '-';
-      pattern += prefixNullable === '是' ? '(' + p + ')?' : p;
-    }
-    pattern += core;
-    if (suffix) {
-      const s = '-' + escapeOrUse(suffix);
-      pattern += suffixNullable === '是' ? '(' + s + ')?' : s;
-    }
-    pattern += '$';
-    document.getElementById('regexPattern').value = pattern;
-  }
+  const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
+  const codePart = regionCode ? entCode + ' ' + regionCode : entCode;
+  const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
+  const exampleNo = prefixPart + codePart + ' ' + segmentStart + (checkBit === '是' ? ' 1' : '') + suffixPart;
 
-  function calcSegmentCount() {
-    const totalLen = parseInt(document.getElementById('segmentTotalLength').value);
-    const entCode = document.getElementById('entCode').value;
-    const regionCode = document.getElementById('regionCode').value;
-    const checkBit = document.getElementById('checkBit').value;
-    if (!totalLen || !entCode) {
-      document.getElementById('segmentCount').value = '';
-      document.getElementById('segmentStart').value = '';
-      document.getElementById('segmentEnd').value = '';
-      return;
-    }
-    let available = totalLen - entCode.length - (regionCode ? regionCode.length : 0);
-    if (checkBit === '是') { available -= 1; }
-    if (available > 0) {
-      document.getElementById('segmentCount').value = Math.pow(10, available) / Math.pow(10, 8);
-      document.getElementById('segmentStart').value = '0'.repeat(available);
-      document.getElementById('segmentEnd').value = '9'.repeat(available);
-      updateExampleNo();
-      updateRegexPattern();
-    } else {
-      document.getElementById('segmentCount').value = '';
-      document.getElementById('segmentStart').value = '';
-      document.getElementById('segmentEnd').value = '';
-      document.getElementById('regexPattern').value = '';
-    }
-  }
-  // 校验算法联动：选择"是"时显示，选择"否"时隐藏并清空
-  function toggleCheckAlgorithm() {
-    const checkBit = document.getElementById('checkBit').value;
-    const item = document.getElementById('checkAlgorithmItem');
-    if (checkBit === '是') {
-      item.style.display = '';
-    } else {
-      item.style.display = 'none';
-      document.getElementById('checkAlgorithm').value = '';
-    }
-  }
-
-  // 绑定自动计算事件
-  ['entCode', 'regionCode', 'segmentTotalLength', 'checkBit'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', calcSegmentCount);
-    el.addEventListener('change', calcSegmentCount);
-  });
-  // 绑定前缀/后缀事件 → 更新示例单号和正则表达式
-  ['prefix', 'suffix', 'prefixNullable', 'suffixNullable'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', () => { updateExampleNo(); updateRegexPattern(); });
-    el.addEventListener('change', () => { updateExampleNo(); updateRegexPattern(); });
+  const phones = [];
+  document.querySelectorAll('#phoneTags .tag-item').forEach(function(el) {
+    const text = el.textContent.replace('x', '').trim();
+    if (text) phones.push(text);
   });
 
-  function onSaveForm() {
-    // 收集表单数据
-    const bizType = document.getElementById('bizType').value.trim();
-    const entCode = document.getElementById('entCode').value.trim();
-    const regionCode = document.getElementById('regionCode').value.trim();
-    const businessType = document.getElementById('businessType').value;
-    const segmentSource = document.getElementById('segmentSource').value;
-    const segmentCount = document.getElementById('segmentCount').value;
-    const checkBit = document.getElementById('checkBit').value;
-    const checkAlgorithm = document.getElementById('checkAlgorithm').value;
-    const segmentTotalLength = document.getElementById('segmentTotalLength').value;
-    const segmentStart = document.getElementById('segmentStart').value;
-    const segmentEnd = document.getElementById('segmentEnd').value;
-    const warnCount = document.getElementById('warnCount').value;
-    const sendFeishu = document.getElementById('sendFeishu').checked;
-    const enableTime = document.getElementById('enableTime').value;
-    const regexPattern = document.getElementById('regexPattern').value;
-    const prefix = document.getElementById('prefix').value.trim();
-    const prefixNullable = document.getElementById('prefixNullable').value;
-    const suffix = document.getElementById('suffix').value.trim();
-    const suffixNullable = document.getElementById('suffixNullable').value;
-    // 校验
-    if (!bizType) { toast('请选择订单来源', 'error'); return; }
-    if (!enableTime) { toast('请选择生效时间', 'error'); return; }
-    if (regionCode && !/^[0-9]$/.test(regionCode)) { toast('业务区分码为 0-9 的一位数字', 'error'); return; }
-    if (checkBit === '是' && !checkAlgorithm) { toast('是否有校验位为是时，校验算法为必填', 'error'); return; }
-    // 示例号段 = [前缀-] + 企业识别码 + 空格 + 业务区分码（如有） + 空格 + 业务号段起 +（有校验位 + 空格 + 1）+ [-后缀]
-    const prefixPart = prefix ? prefix.replace(/[.*+?^${}()|[\]\\]/g, '') + '-' : '';
-    const codePart = regionCode ? `${entCode} ${regionCode}` : entCode;
-    const suffixPart = suffix ? '-' + suffix.replace(/[.*+?^${}()|[\]\\]/g, '') : '';
-    const exampleNo = prefixPart + `${codePart} ${segmentStart}${checkBit === '是' ? ' 1' : ''}` + suffixPart;
-    // 收集手机号标签
-    const phones = [];
-    document.querySelectorAll('#phoneTags .tag-item').forEach(el => {
-      const text = el.textContent.replace('×', '').trim();
-      if (text) phones.push(text);
-    });
-    // 模拟剩余数据
-    const remainingCount = segmentCount ? (parseFloat(segmentCount) * 100000000).toString() : '';
-    const remainingRatio = '100%';
-    const now = new Date();
-    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const remainingCount = segmentCount ? (parseFloat(segmentCount) * 100000000).toString() : '';
+  const remainingRatio = '100%';
+  const now = new Date();
+  const editTime = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
 
-    const rowData = {
-      bizType,
-      entCode,
-      regionCode,
-      businessType,
-      segmentSource,
-      segmentStart,
-      segmentEnd,
-      exampleNo,
-      regexPattern,
-      prefix,
-      prefixNullable,
-      suffix,
-      suffixNullable,
-      segmentTotalLength,
-      segmentCount,
-      hasCheckBit: checkBit,
-      checkAlgorithm: checkBit === '是' ? checkAlgorithm : '',
-      status: editingIndex >= 0 ? (data[editingIndex].status || '未启用') : '未启用',
-      enableTime,
-      remainingCount,
-      remainingRatio,
-      warnCount,
-      phones,
-      sendFeishu,
-      editor: '当前用户',
-      editTime
-    };
-
-    if (editingIndex >= 0) {
-      // 保留原有 changeLogs 并追加本次修改记录
-      const oldRow = data[editingIndex];
-      const oldChangeLogs = oldRow.changeLogs || [];
-      const before = { ...oldRow };
-      const after = { ...oldRow, ...rowData };
-      const newLog = { type: 'update', operator: '当前用户', time: editTime, before, after };
-      data[editingIndex] = { ...oldRow, ...rowData, changeLogs: [...oldChangeLogs, newLog] };
-    } else {
-      // 新增记录追加创建日志
-      const newLog = { type: 'create', operator: '当前用户', time: editTime, before: {}, after: { ...rowData } };
-      data.push({ ...rowData, changeLogs: [newLog] });
-    }
-    renderTable();
-    toast('保存成功', 'success');
-    closeFormModal();
-  }
-
-  // 查看
-  let currentViewIdx = -1;
-  function openViewModal(idx) {
-    currentViewIdx = idx;
-    const row = data[idx];
-    document.getElementById('vBizType').value = row.bizType;
-    document.getElementById('vEntCode').value = row.entCode;
-    document.getElementById('vRegionCode').value = row.regionCode;
-    document.getElementById('vBusinessType').value = row.businessType || '';
-    document.getElementById('vSegmentSource').value = row.segmentSource || '';
-    document.getElementById('vSegmentCount').value = row.segmentCount || '';
-    document.getElementById('vSegmentTotalLength').value = row.segmentTotalLength || '';
-    document.getElementById('vCheckBit').value = row.hasCheckBit || '';
-    document.getElementById('vCheckAlgorithm').value = row.checkAlgorithm || '';
-    document.getElementById('vEnableTime').value = (row.enableTime || '').replace('T', ' ');
-    document.getElementById('vSegmentStart').value = row.segmentStart;
-    document.getElementById('vSegmentEnd').value = row.segmentEnd;
-    document.getElementById('vExampleNo').value = row.exampleNo || '';
-    document.getElementById('vRegexPattern').value = row.regexPattern || '';
-    document.getElementById('vPrefix').value = row.prefix || '-';
-    document.getElementById('vPrefixNullable').value = row.prefixNullable || '是';
-    document.getElementById('vSuffix').value = row.suffix || '-';
-    document.getElementById('vSuffixNullable').value = row.suffixNullable || '是';
-    document.getElementById('vWarnCount').value = row.warnCount;
-    document.getElementById('vPhone').value = row.phones.join(',');
-    document.getElementById('vSendFeishu').value = row.sendFeishu || '否';
-    // 渲染变更记录
-    renderChangeLogs(row);
-    document.getElementById('viewModal').classList.add('show');
-  }
-  function closeViewModal() {
-    document.getElementById('viewModal').classList.remove('show');
-  }
-
-  // ===== 变更记录渲染 =====
-  // 字段中文名映射
-  const fieldLabels = {
-    bizType: '订单来源', entCode: '企业识别码', regionCode: '业务区分码',
-    businessType: '是否国际件', segmentSource: '号段生成来源', segmentTotalLength: '号段总长度',
-    hasCheckBit: '是否有校验位', checkAlgorithm: '校验算法', enableTime: '生效时间',
-    segmentCount: '号段量(亿)', segmentStart: '业务号段起', segmentEnd: '业务号段止',
-    exampleNo: '示例单号', regexPattern: '正则表达式', prefix: '前缀', prefixNullable: '前缀是否可以为空',
-    suffix: '后缀', suffixNullable: '后缀是否可以为空', status: '启用状态',
-    warnCount: '预警数量', phones: '预警通知手机号', sendFeishu: '是否发送飞书'
+  const rowData = {
+    bizType: bizType,
+    entCode: entCode,
+    regionCode: regionCode,
+    businessType: businessType,
+    segmentSource: segmentSource,
+    segmentStart: segmentStart,
+    segmentEnd: segmentEnd,
+    exampleNo: exampleNo,
+    regexPattern: regexPattern,
+    prefix: prefix,
+    prefixNullable: prefixNullable,
+    suffix: suffix,
+    suffixNullable: suffixNullable,
+    segmentTotalLength: segmentTotalLength,
+    segmentCount: segmentCount,
+    hasCheckBit: checkBit,
+    checkAlgorithm: checkBit === '是' ? checkAlgorithm : '',
+    status: editingIndex >= 0 ? (data[editingIndex].status || '未启用') : '未启用',
+    enableTime: enableTime,
+    remainingCount: remainingCount,
+    remainingRatio: remainingRatio,
+    warnCount: warnCount,
+    phones: phones,
+    sendFeishu: sendFeishu,
+    editor: '当前用户',
+    editTime: editTime
   };
-  // 全量字段列表（顺序）
-  const allFields = [
-    'bizType','businessType','segmentSource','entCode','regionCode','segmentTotalLength',
-    'hasCheckBit','checkAlgorithm','enableTime','segmentCount','segmentStart','segmentEnd',
-    'exampleNo','prefix','prefixNullable','suffix','suffixNullable','regexPattern',
-    'warnCount','phones','sendFeishu','status'
-  ];
 
-  function renderChangeLogs(row) {
-    const timeline = document.getElementById('changeLogTimeline');
-    const right = document.getElementById('changeLogRight');
-    const logs = row.changeLogs || [];
+  if (editingIndex >= 0) {
+    const oldRow = data[editingIndex];
+    const oldChangeLogs = oldRow.changeLogs || [];
+    const before = JSON.parse(JSON.stringify(oldRow));
+    const after = JSON.parse(JSON.stringify(Object.assign({}, oldRow, rowData)));
+    const newLog = { type: 'update', operator: '当前用户', time: editTime, before: before, after: after };
+    data[editingIndex] = Object.assign({}, oldRow, rowData, { changeLogs: oldChangeLogs.concat([newLog]) });
+  } else {
+    const newLog = { type: 'create', operator: '当前用户', time: editTime, before: {}, after: JSON.parse(JSON.stringify(rowData)) };
+    data.push(Object.assign({}, rowData, { changeLogs: [newLog] }));
+  }
+  renderTable();
+  renderDashboard();
+  toast('保存成功', 'success');
+  closeFormModal();
+}
 
-    if (logs.length === 0) {
-      timeline.innerHTML = '<div class="log-empty">暂无修改记录</div>';
-      right.innerHTML = '<div class="log-empty">暂无变更详情</div>';
-      return;
-    }
+// ===== 查看 =====
+let currentViewIdx = -1;
+function openViewModal(idx) {
+  currentViewIdx = idx;
+  const row = data[idx];
+  document.getElementById('vBizType').value = row.bizType;
+  document.getElementById('vEntCode').value = row.entCode;
+  document.getElementById('vRegionCode').value = row.regionCode;
+  document.getElementById('vBusinessType').value = row.businessType || '';
+  document.getElementById('vSegmentSource').value = row.segmentSource || '';
+  document.getElementById('vSegmentCount').value = row.segmentCount || '';
+  document.getElementById('vSegmentTotalLength').value = row.segmentTotalLength || '';
+  document.getElementById('vCheckBit').value = row.hasCheckBit || '';
+  document.getElementById('vCheckAlgorithm').value = row.checkAlgorithm || '';
+  document.getElementById('vEnableTime').value = (row.enableTime || '').replace('T', ' ');
+  document.getElementById('vSegmentStart').value = row.segmentStart;
+  document.getElementById('vSegmentEnd').value = row.segmentEnd;
+  document.getElementById('vExampleNo').value = row.exampleNo || '';
+  document.getElementById('vRegexPattern').value = row.regexPattern || '';
+  document.getElementById('vPrefix').value = row.prefix || '-';
+  document.getElementById('vPrefixNullable').value = row.prefixNullable || '是';
+  document.getElementById('vSuffix').value = row.suffix || '-';
+  document.getElementById('vSuffixNullable').value = row.suffixNullable || '是';
+  document.getElementById('vWarnCount').value = row.warnCount;
+  document.getElementById('vPhone').value = row.phones.join(',');
+  document.getElementById('vSendFeishu').value = row.sendFeishu || '否';
+  renderChangeLogs(row);
+  document.getElementById('viewModal').classList.add('show');
+}
+function closeViewModal() {
+  document.getElementById('viewModal').classList.remove('show');
+}
 
-    // 渲染左侧时间轴
-    const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
-    timeline.innerHTML = logs.map((log, i) => {
-      const typeText = typeLabels[log.type] || log.type;
-      return `<div class="log-item${i === 0 ? ' active' : ''}" data-idx="${i}" onclick="selectLogItem(${i})">
-        <div><span class="log-item-type ${log.type}">${typeText}</span></div>
-        <div class="log-item-meta">
-          <div class="log-item-operator">${log.operator}</div>
-          <div class="log-item-time">${log.time}</div>
-        </div>
-      </div>`;
-    }).join('');
+// ===== 变更记录 =====
+const fieldLabels = {
+  bizType: '订单来源', entCode: '企业识别码', regionCode: '业务区分码',
+  businessType: '是否国际件', segmentSource: '号段生成来源', segmentTotalLength: '号段总长度',
+  hasCheckBit: '是否有校验位', checkAlgorithm: '校验算法', enableTime: '生效时间',
+  segmentCount: '号段量(亿)', segmentStart: '业务号段起', segmentEnd: '业务号段止',
+  exampleNo: '示例单号', regexPattern: '正则表达式', prefix: '前缀', prefixNullable: '前缀是否可以为空',
+  suffix: '后缀', suffixNullable: '后缀是否可以为空', status: '启用状态',
+  warnCount: '预警数量', phones: '预警通知手机号', sendFeishu: '是否发送飞书'
+};
+const allFields = [
+  'bizType','businessType','segmentSource','entCode','regionCode','segmentTotalLength',
+  'hasCheckBit','checkAlgorithm','enableTime','segmentCount','segmentStart','segmentEnd',
+  'exampleNo','prefix','prefixNullable','suffix','suffixNullable','regexPattern',
+  'warnCount','phones','sendFeishu','status'
+];
 
-    // 默认选中第一条
-    selectLogItem(0);
+function renderChangeLogs(row) {
+  const timeline = document.getElementById('changeLogTimeline');
+  const right = document.getElementById('changeLogRight');
+  const logs = row.changeLogs || [];
+
+  if (logs.length === 0) {
+    timeline.innerHTML = '<div class="log-empty">暂无修改记录</div>';
+    right.innerHTML = '<div class="log-empty">暂无变更详情</div>';
+    return;
   }
 
-  function selectLogItem(idx) {
-    // 更新左侧高亮
-    document.querySelectorAll('.log-item').forEach((el, i) => {
-      el.classList.toggle('active', i === idx);
-    });
-
-    // 获取当前行的 changeLogs
-    const row = data[currentViewIdx];
-    const logs = row.changeLogs || [];
-    const log = logs[idx];
-    if (!log) return;
-
-    const right = document.getElementById('changeLogRight');
-    const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
+  const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
+  timeline.innerHTML = logs.map(function(log, i) {
     const typeText = typeLabels[log.type] || log.type;
+    return '<div class="log-item' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '" onclick="selectLogItem(' + i + ')">' +
+      '<div><span class="log-item-type ' + log.type + '">' + typeText + '</span></div>' +
+      '<div class="log-item-meta">' +
+        '<div class="log-item-operator">' + log.operator + '</div>' +
+        '<div class="log-item-time">' + log.time + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
 
-    // 构建变更前后快照对比
-    const before = log.before || {};
-    const after = log.after || {};
+  selectLogItem(0);
+}
 
-    let rowsHtml = '';
-    allFields.forEach(field => {
-      const label = fieldLabels[field] || field;
-      const bVal = before[field];
-      const aVal = after[field];
-      const isChanged = JSON.stringify(bVal) !== JSON.stringify(aVal);
-      const bDisplay = (bVal === undefined || bVal === '' || bVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(bVal));
-      const aDisplay = (aVal === undefined || aVal === '' || aVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(aVal));
-      rowsHtml += `<tr class="${isChanged ? 'changed' : ''}">
-        <td class="field-name">${label}</td>
-        <td class="field-before">${bDisplay}</td>
-        <td class="field-after">${aDisplay}</td>
-      </tr>`;
-    });
+function selectLogItem(idx) {
+  document.querySelectorAll('.log-item').forEach(function(el, i) {
+    el.classList.toggle('active', i === idx);
+  });
 
-    right.innerHTML = `
-      <div class="change-log-detail-title">
-        <span class="log-item-type ${log.type}">${typeText}</span>
-        <span>${log.operator}</span>
-        <span style="color:var(--color-text-muted);font-weight:400">${log.time}</span>
-      </div>
-      <table class="change-log-table">
-        <thead>
-          <tr><th>字段</th><th>修改前</th><th>修改后</th></tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
+  const row = data[currentViewIdx];
+  const logs = row.changeLogs || [];
+  const log = logs[idx];
+  if (!log) return;
+
+  const right = document.getElementById('changeLogRight');
+  const typeLabels = { create: '新增', update: '修改', enable: '启用', disable: '禁用', delete: '删除' };
+  const typeText = typeLabels[log.type] || log.type;
+
+  const before = log.before || {};
+  const after = log.after || {};
+
+  let rowsHtml = '';
+  allFields.forEach(function(field) {
+    const label = fieldLabels[field] || field;
+    const bVal = before[field];
+    const aVal = after[field];
+    const isChanged = JSON.stringify(bVal) !== JSON.stringify(aVal);
+    const bDisplay = (bVal === undefined || bVal === '' || bVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(bVal));
+    const aDisplay = (aVal === undefined || aVal === '' || aVal === null) ? '<span class="field-empty">-</span>' : escapeHtml(String(aVal));
+    rowsHtml += '<tr class="' + (isChanged ? 'changed' : '') + '">' +
+      '<td class="field-name">' + label + '</td>' +
+      '<td class="field-before">' + bDisplay + '</td>' +
+      '<td class="field-after">' + aDisplay + '</td>' +
+    '</tr>';
+  });
+
+  right.innerHTML =
+    '<div class="change-log-detail-title">' +
+      '<span class="log-item-type ' + log.type + '">' + typeText + '</span>' +
+      '<span>' + log.operator + '</span>' +
+      '<span style="color:var(--color-text-muted);font-weight:400">' + log.time + '</span>' +
+    '</div>' +
+    '<table class="change-log-table">' +
+      '<thead><tr><th>字段</th><th>修改前</th><th>修改后</th></tr></thead>' +
+      '<tbody>' + rowsHtml + '</tbody>' +
+    '</table>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== 删除 / 禁用 =====
+let deleteIdx = -1;
+let confirmAction = null;
+
+function openDeleteConfirm(idx) {
+  const row = data[idx];
+  if (row.status === '启用' || row.status === '禁用') {
+    toast('「' + row.status + '」状态的数据不支持删除，请先禁用后再操作', 'error');
+    return;
   }
+  deleteIdx = idx;
+  confirmAction = 'delete';
+  document.getElementById('confirmText').textContent = '确定删除「' + row.bizType + '」号段记录吗？';
+  document.getElementById('confirmTip').textContent = '删除后不可恢复，请谨慎操作';
+  const okBtn = document.getElementById('confirmOkBtn');
+  okBtn.textContent = '确定删除';
+  okBtn.className = 'btn btn-danger';
+  document.getElementById('confirmModal').classList.add('show');
+}
 
-  function escapeHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
+function openDisableConfirm(idx) {
+  const row = data[idx];
+  deleteIdx = idx;
+  confirmAction = 'disable';
+  document.getElementById('confirmText').textContent = '确定禁用「' + row.bizType + '」号段记录吗？';
+  document.getElementById('confirmTip').textContent = '禁用后该号段将不可用于取号，可重新启用';
+  const okBtn = document.getElementById('confirmOkBtn');
+  okBtn.textContent = '确定禁用';
+  okBtn.className = 'btn btn-warning';
+  document.getElementById('confirmModal').classList.add('show');
+}
 
-  // 删除
-  let deleteIdx = -1;
-  let confirmAction = null; // 'delete' | 'disable'
-  function openDeleteConfirm(idx) {
-    const row = data[idx];
-    // 启用/禁用状态不允许删除
-    if (row.status === '启用' || row.status === '禁用') {
-      toast(`「${row.status}」状态的数据不支持删除，请先禁用后再操作`, 'error');
-      return;
-    }
-    deleteIdx = idx;
-    confirmAction = 'delete';
-    document.getElementById('confirmText').textContent = `确定删除「${row.bizType}」号段记录吗？`;
-    document.getElementById('confirmTip').textContent = '删除后不可恢复，请谨慎操作';
-    const okBtn = document.getElementById('confirmOkBtn');
-    okBtn.textContent = '确定删除';
-    okBtn.className = 'btn btn-danger';
-    document.getElementById('confirmModal').classList.add('show');
-  }
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmAction = null;
+}
 
-  // 禁用确认
-  function openDisableConfirm(idx) {
-    const row = data[idx];
-    deleteIdx = idx;
-    confirmAction = 'disable';
-    document.getElementById('confirmText').textContent = `确定禁用「${row.bizType}」号段记录吗？`;
-    document.getElementById('confirmTip').textContent = '禁用后该号段将不可用于取号，可重新启用';
-    const okBtn = document.getElementById('confirmOkBtn');
-    okBtn.textContent = '确定禁用';
-    okBtn.className = 'btn btn-warning';
-    document.getElementById('confirmModal').classList.add('show');
-  }
-
-  function closeConfirm() {
-    document.getElementById('confirmModal').classList.remove('show');
-    confirmAction = null;
-  }
-
-  document.getElementById('confirmOkBtn').onclick = () => {
-    if (deleteIdx < 0) { closeConfirm(); return; }
-    const row = data[deleteIdx];
-    const now = new Date();
-    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    if (confirmAction === 'delete') {
-      data.splice(deleteIdx, 1);
-      renderTable();
-      toast('删除成功', 'success');
-    } else if (confirmAction === 'disable') {
-      const oldStatus = row.status;
-      row.status = '禁用';
-      row.editor = '当前用户';
-      row.editTime = editTime;
-      row.changeContent = `启用状态由「${oldStatus}」修改为「禁用」`;
-      // 追加变更日志
-      if (!row.changeLogs) row.changeLogs = [];
-      row.changeLogs.push({ type: 'disable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '禁用' } });
-      renderTable();
-      toast('禁用成功', 'success');
-    }
-    closeConfirm();
-  };
-
-  // 启用
-  function enableRecord(idx) {
-    const row = data[idx];
+document.getElementById('confirmOkBtn').onclick = function() {
+  if (deleteIdx < 0) { closeConfirm(); return; }
+  const row = data[deleteIdx];
+  const now = new Date();
+  const editTime = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  if (confirmAction === 'delete') {
+    data.splice(deleteIdx, 1);
+    renderTable();
+    renderDashboard();
+    toast('删除成功', 'success');
+  } else if (confirmAction === 'disable') {
     const oldStatus = row.status;
-    const now = new Date();
-    const editTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    row.status = '启用';
+    row.status = '禁用';
     row.editor = '当前用户';
     row.editTime = editTime;
-    row.changeContent = `启用状态由「${oldStatus}」修改为「启用」`;
-    // 追加变更日志
+    row.changeContent = '启用状态由「' + oldStatus + '」修改为「禁用」';
     if (!row.changeLogs) row.changeLogs = [];
-    row.changeLogs.push({ type: 'enable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '启用' } });
+    row.changeLogs.push({ type: 'disable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '禁用' } });
     renderTable();
-    toast('启用成功', 'success');
+    renderDashboard();
+    toast('禁用成功', 'success');
   }
+  closeConfirm();
+};
 
-  // 顶部按钮
-  function onExport() { toast('已发起导出任务，请到「下载中心」查看', 'info'); }
-  function onClear() { toast('已清空查询条件', 'info'); }
-  function onDownload() { toast('下载中心功能开发中', 'info'); }
-  function openQuery() { toast('请配置查询条件（当前版本未提供）', 'info'); }
+// ===== 启用 =====
+function enableRecord(idx) {
+  const row = data[idx];
+  const oldStatus = row.status;
+  const now = new Date();
+  const editTime = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  row.status = '启用';
+  row.editor = '当前用户';
+  row.editTime = editTime;
+  row.changeContent = '启用状态由「' + oldStatus + '」修改为「启用」';
+  if (!row.changeLogs) row.changeLogs = [];
+  row.changeLogs.push({ type: 'enable', operator: '当前用户', time: editTime, before: { status: oldStatus }, after: { status: '启用' } });
+  renderTable();
+  renderDashboard();
+  toast('启用成功', 'success');
+}
 
-  // 筛选查询与重置
-  function onFilterQuery() {
-    const filterPrefix = document.getElementById('filterPrefix').value.trim().toLowerCase();
-    const filterPrefixNullable = document.getElementById('filterPrefixNullable').value;
-    const filterSuffix = document.getElementById('filterSuffix').value.trim().toLowerCase();
-    const filterSuffixNullable = document.getElementById('filterSuffixNullable').value;
-    const filtered = data.filter(row => {
-      if (filterPrefix && !(row.prefix || '').toLowerCase().includes(filterPrefix)) return false;
-      if (filterPrefixNullable && (row.prefixNullable || '是') !== filterPrefixNullable) return false;
-      if (filterSuffix && !(row.suffix || '').toLowerCase().includes(filterSuffix)) return false;
-      if (filterSuffixNullable && (row.suffixNullable || '是') !== filterSuffixNullable) return false;
-      return true;
-    });
-    renderFilteredTable(filtered);
-    toast('查询完成', 'success');
-  }
-  function onFilterReset() {
-    document.getElementById('filterPrefix').value = '';
-    document.getElementById('filterPrefixNullable').value = '';
-    document.getElementById('filterSuffix').value = '';
-    document.getElementById('filterSuffixNullable').value = '';
-    renderTable();
-    toast('已重置筛选条件', 'info');
-  }
-  function renderFilteredTable(filtered) {
-    const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = filtered.map((row, idx) => `
-      <tr>
-        <td class="col-index">${idx + 1}</td>
-        <td>${row.bizType}</td>
-        <td>${row.businessType || ''}</td>
-        <td>${row.segmentSource || ''}</td>
-        <td>${row.entCode}</td>
-        <td>${row.regionCode || '-'}</td>
-        <td>${row.segmentTotalLength}</td>
-        <td>${row.hasCheckBit}</td>
-        <td>${row.checkAlgorithm || '-'}</td>
-        <td><span class="status-text status-${row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending'}">${row.status || '未启用'}</span></td>
-        <td>${row.segmentCount}</td>
-        <td>${row.segmentStart}</td>
-        <td>${row.segmentEnd}</td>
-        <td>${row.exampleNo}</td>
-        <td>${row.prefix || '-'}</td>
-        <td>${row.suffix || '-'}</td>
-        <td class="progress-cell">
-          <div class="progress-count">
-            <span>${row.remainingCount}</span>
-            <span class="progress-pct">${row.remainingRatio}</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill ${(function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio)}" style="width:${row.remainingRatio}"></div>
-          </div>
-        </td>
-        <td>${row.warnCount}</td>
-        <td>${row.phones.join(',')}</td>
-        <td>${row.editor}</td>
-        <td>${row.editTime}</td>
-        <td class="col-action">
-          <a class="icon-btn icon-view" onclick="openViewModal(${data.indexOf(row)})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
-            <span class="tip">查看</span>
-          </a>
-          <a class="icon-btn icon-edit" onclick="openEditModal(${data.indexOf(row)})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="tip">修改</span>
-          </a>
-          ${row.status !== '启用' ? `
-          <a class="icon-btn icon-enable" onclick="enableRecord(${data.indexOf(row)})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="tip">启用</span>
-          </a>` : `
-          <a class="icon-btn icon-disable" onclick="openDisableConfirm(${data.indexOf(row)})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="tip">禁用</span>
-          </a>`}
-          <a class="icon-btn icon-delete" onclick="openDeleteConfirm(${data.indexOf(row)})">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="tip">删除</span>
-          </a>
-        </td>
-      </tr>
-    `).join('');
-  }
+// ===== 顶部按钮 =====
+function onExport() { toast('已发起导出任务，请到「下载中心」查看', 'info'); }
+function onDownload() { toast('下载中心功能开发中', 'info'); }
 
-  // 关闭弹窗：点遮罩 / Esc
-  document.querySelectorAll('.modal-mask').forEach(mask => {
-    mask.addEventListener('click', (e) => {
-      if (e.target === mask) mask.classList.remove('show');
-    });
+// ===== 筛选 =====
+function onFilterQuery() {
+  renderTable();
+  toast('查询完成', 'success');
+}
+function onFilterReset() {
+  renderTable();
+  toast('已重置筛选条件', 'info');
+}
+function renderFilteredTable(filtered) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = filtered.map(function(row, idx) {
+    const origIdx = data.indexOf(row);
+    return '<tr>' +
+      '<td class="col-index">' + (idx + 1) + '</td>' +
+      '<td>' + row.bizType + '</td>' +
+      '<td>' + (row.businessType || '') + '</td>' +
+      '<td>' + (row.segmentSource || '') + '</td>' +
+      '<td>' + row.entCode + '</td>' +
+      '<td>' + (row.regionCode || '-') + '</td>' +
+      '<td>' + row.segmentTotalLength + '</td>' +
+      '<td>' + row.hasCheckBit + '</td>' +
+      '<td>' + (row.checkAlgorithm || '-') + '</td>' +
+      '<td><span class="status-text status-' + (row.status === '启用' ? 'enabled' : row.status === '禁用' ? 'disabled' : 'pending') + '">' + (row.status || '未启用') + '</span></td>' +
+      '<td>' + row.segmentCount + '</td>' +
+      '<td>' + row.segmentStart + '</td>' +
+      '<td>' + row.segmentEnd + '</td>' +
+      '<td>' + row.exampleNo + '</td>' +
+      '<td>' + (row.prefix || '-') + '</td>' +
+      '<td>' + (row.suffix || '-') + '</td>' +
+      '<td class="progress-cell">' +
+        '<div class="progress-count"><span>' + row.remainingCount + '</span><span class="progress-pct">' + row.remainingRatio + '</span></div>' +
+        '<div class="progress-bar"><div class="progress-fill ' + (function(r){const v=parseInt(r);if(v>=70)return 'high';if(v>=30)return 'mid';return 'low';})(row.remainingRatio) + '" style="width:' + row.remainingRatio + '"></div></div>' +
+      '</td>' +
+      '<td>' + row.warnCount + '</td>' +
+      '<td>' + row.phones.join(',') + '</td>' +
+      '<td>' + row.editor + '</td>' +
+      '<td>' + row.editTime + '</td>' +
+      '<td class="col-action">' +
+        '<a class="icon-btn icon-view" onclick="openViewModal(' + origIdx + ')">' +
+          '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>' +
+          '<span class="tip">查看</span>' +
+        '</a>' +
+        '<a class="icon-btn icon-edit" onclick="openEditModal(' + origIdx + ')">' +
+          '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.5 2l2.5 2.5-8.5 8.5H3v-2.5L11.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+          '<span class="tip">修改</span>' +
+        '</a>' +
+        (row.status !== '启用' ?
+          '<a class="icon-btn icon-enable" onclick="enableRecord(' + origIdx + ')">' +
+            '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8l3.5 3.5L14 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '<span class="tip">启用</span>' +
+          '</a>' :
+          '<a class="icon-btn icon-disable" onclick="openDisableConfirm(' + origIdx + ')">' +
+            '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+            '<span class="tip">禁用</span>' +
+          '</a>') +
+        '<a class="icon-btn icon-delete" onclick="openDeleteConfirm(' + origIdx + ')">' +
+          '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span class="tip">删除</span>' +
+        '</a>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+// ===== 关闭弹窗：点遮罩 / Esc =====
+document.querySelectorAll('.modal-mask').forEach(function(mask) {
+  mask.addEventListener('click', function(e) {
+    if (e.target === mask) mask.classList.remove('show');
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.modal-mask.show').forEach(m => m.classList.remove('show'));
-    }
-  });
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-mask.show').forEach(function(m) { m.classList.remove('show'); });
+  }
+});
+
+// ===== 初始化 =====
+renderDashboard();
+renderTable();
 </script>
+
 </body>
 </html>

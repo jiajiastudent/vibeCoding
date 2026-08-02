@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440, initial-scale=1.0">
+<title>轨迹映射查询 - 管理后台</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+               'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: #fafafa;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 1280px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Page Container ===== */
+.page-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+/* ===== Nav Tabs ===== */
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+}
+.nav-tab {
+  padding: 12px 20px;
+  font-size: 14px;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  position: relative;
+  white-space: nowrap;
+  user-select: none;
+  font-weight: 400;
+}
+.nav-tab:hover { color: #e60012; }
+.nav-tab.active {
+  color: #e60012;
+  border-bottom-color: #e60012;
+  font-weight: 500;
+}
+
+/* ===== Action Bar ===== */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.action-buttons { display: flex; align-items: center; gap: 8px; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 400;
+}
+.btn:hover { color: #e60012; border-color: #e60012; background: #fff; }
+.btn-primary {
+  background: #e60012;
+  border-color: #e60012;
+  color: #fff !important;
+  font-weight: 500;
+}
+.btn-primary:hover { background: #ff1a2e; border-color: #ff1a2e; }
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.btn-icon svg { width: 100%; height: 100%; display: block; }
+
+/* ===== Collapse Toggle ===== */
+.collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+  transition: all .2s;
+  font-weight: 400;
+}
+.collapse-toggle:hover {
+  color: #e60012;
+  background: #fff1f0;
+}
+.collapse-toggle .arrow {
+  display: inline-flex;
+  transition: transform .25s ease;
+  font-size: 12px;
+  line-height: 1;
+}
+.collapse-toggle.collapsed .arrow {
+  transform: rotate(180deg);
+}
+
+/* ===== Filter Section ===== */
+.filter-section {
+  background: #fff;
+  padding: 0 0 20px 0;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  transition: max-height .3s ease, opacity .3s ease, padding .3s ease;
+  max-height: 200px;
+  overflow: hidden;
+  border-bottom: none;
+}
+.filter-section.collapsed {
+  max-height: 0;
+  padding: 0;
+  margin-bottom: 0;
+  opacity: 0;
+}
+.filter-item { display: flex; flex-direction: column; gap: 8px; min-width: 200px; }
+.filter-item label {
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.filter-btns { display: flex; gap: 8px; align-items: flex-end; padding-bottom: 1px; }
+
+/* ===== Select with Clear Button ===== */
+.select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.select-wrapper .select {
+  flex: 1;
+  padding-right: 32px;
+  background: #fff;
+}
+/* 自定义下拉箭头 */
+.select-wrapper::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%23999' fill='none' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 1;
+}
+.select-wrapper .clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: #e0e0e0;
+  color: #666;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  z-index: 2;
+}
+.select-wrapper .clear-btn:hover {
+  background: #e60012;
+  color: #fff;
+}
+/* 有值且悬浮时：显示×，隐藏下拉箭头 */
+.select-wrapper.has-value:hover::after {
+  opacity: 0;
+}
+.select-wrapper.has-value:hover .clear-btn {
+  display: flex;
+}
+.select .placeholder-option {
+  color: #bbb;
+}
+
+/* ===== Form Controls ===== */
+.input, .select {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: all .2s;
+  background: #fff;
+  width: 100%;
+  font-family: inherit;
+}
+.select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%23999' fill='none' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; padding-right: 32px; cursor: pointer; }
+.input:focus, .select:focus {
+  border-color: #e60012;
+  box-shadow: 0 0 0 3px rgba(230,0,18,.06);
+}
+.input::placeholder, .select option[value=""] { color: #bbb; }
+
+/* ===== Table ===== */
+.table-card {
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: max-content;
+}
+.data-table thead th {
+  background: #f7f7f7;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+  user-select: none;
+}
+.data-table thead th .sort-icon {
+  display: inline-block;
+  margin-left: 4px;
+  color: #ccc;
+  font-size: 10px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.data-table thead th:first-child { text-align: center; width: 50px; }
+.data-table thead th:last-child {
+  text-align: center;
+  width: 120px;
+  position: sticky;
+  right: 0;
+  background: #f7f7f7;
+  z-index: 2;
+  box-shadow: -2px 0 6px rgba(0,0,0,.06);
+}
+.data-table tbody td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+.data-table tbody td.desc-col {
+  max-width: 560px;
+  line-height: 1.7;
+  color: #666;
+  white-space: normal;
+  word-break: break-word;
+}
+.data-table tbody td:first-child { text-align: center; color: #999; }
+.data-table tbody td:last-child {
+  text-align: center;
+  position: sticky;
+  right: 0;
+  background: #fff;
+  z-index: 1;
+  box-shadow: -2px 0 6px rgba(0,0,0,.06);
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: #fafafa; }
+.data-table tbody tr:hover td:last-child { background: #fafafa; }
+
+/* ===== Table Action Buttons ===== */
+.tbl-action-btn {
+  display: inline;
+  padding: 0;
+  cursor: pointer;
+  color: #1890ff;
+  transition: color .2s;
+  font-size: 14px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  line-height: 1;
+}
+.tbl-action-btn:hover { color: #40a9ff; }
+.tbl-action-btn.del { color: #e60012; }
+.tbl-action-btn.del:hover { color: #ff1a2e; }
+.tbl-action-btn + .tbl-action-btn {
+  margin-left: 16px;
+  position: relative;
+}
+.tbl-action-btn + .tbl-action-btn::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 12px;
+  background: #e8e8e8;
+}
+
+/* ===== Pagination ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px 0 8px 0;
+  font-size: 14px;
+  color: #666;
+  gap: 0;
+}
+.pagination-right { display: flex; align-items: center; gap: 8px; }
+.page-total { color: #666; margin-right: 20px; }
+.page-sizer {
+  margin-right: 8px;
+}
+.page-sizer select {
+  height: 30px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 0 28px 0 10px;
+  font-size: 13px;
+  color: #333;
+  outline: none;
+  font-family: inherit;
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%23999' fill='none' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+  cursor: pointer;
+  min-width: 80px;
+}
+.page-sizer select:hover { border-color: #e60012; }
+.page-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  transition: all .2s;
+  font-family: inherit;
+  margin: 0 3px;
+}
+.page-btn:hover { color: #e60012; border-color: #e60012; }
+.page-btn.active {
+  background: #e60012;
+  border-color: #e60012;
+  color: #fff;
+  font-weight: 500;
+}
+.page-btn.disabled { color: #ccc; cursor: not-allowed; border-color: #e8e8e8; }
+.page-btn.disabled:hover { color: #ccc; border-color: #e8e8e8; background: #fff; }
+.page-ellipsis { color: #999; letter-spacing: 2px; padding: 0 4px; font-size: 13px; }
+.page-jump { display: flex; align-items: center; gap: 6px; margin-left: 12px; color: #666; font-size: 13px; }
+.page-jump input {
+  width: 48px;
+  height: 30px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+  color: #333;
+}
+.page-jump input:focus { border-color: #e60012; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 1000;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 10vh;
+}
+.modal-overlay.show { display: flex; }
+.modal-dialog {
+  background: #fff;
+  border-radius: 12px;
+  width: 900px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,.12);
+  animation: modalIn .25s ease-out;
+}
+.modal-dialog.sm { width: 520px; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close {
+  width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #999; cursor: pointer;
+  border-radius: 6px; transition: all .2s;
+  border: none; background: transparent; font-family: inherit;
+}
+.modal-close:hover { color: #333; background: #f5f5f5; }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 12px;
+  padding: 16px 24px; border-top: 1px solid #f0f0f0;
+}
+
+/* ===== Form in Modal ===== */
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 20px; margin-bottom: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label {
+  font-size: 14px; color: #333; font-weight: 500;
+}
+.form-label .required { color: #e60012; margin-right: 3px; font-size: 14px; }
+.form-hint { font-size: 12px; color: #999; margin-top: 2px; }
+.form-textarea-label { font-size: 14px; color: #333; margin-bottom: 8px; display: block; font-weight: 500; }
+.textarea {
+  width: 100%; min-height: 100px;
+  padding: 10px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  font-size: 14px; font-family: inherit;
+  resize: vertical;
+  outline: none; color: #333;
+  line-height: 1.6;
+}
+.textarea:focus { border-color: #e60012; box-shadow: 0 0 0 3px rgba(230,0,18,.06); }
+.textarea::placeholder { color: #bbb; }
+.full-width { grid-column: 1 / -1; }
+
+/* ===== Confirm Dialog ===== */
+.confirm-body {
+  padding: 28px 24px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* ===== Toast ===== */
+.toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  animation: toastIn .3s ease-out;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.toast.success { background: #f6ffed; border: 1px solid #b7eb8f; color: #52c41a; }
+.toast.error   { background: #fff2f0; border: 1px solid #ffccc7; color: #e60012; }
+.toast.info    { background: #e6f7ff; border: 1px solid #91d5ff; color: #1890ff; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-12px); } }
+
+/* ===== Download Center Table ===== */
+.dc-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.dc-table th {
+  background: #f7f7f7;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+.dc-table td {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+}
+.dc-table tbody tr:hover { background: #fafafa; }
+.dc-status-done { color: #52c41a; }
+.dc-status-fail { color: #e60012; }
+.dc-status-ing  { color: #1890ff; }
+.dc-download-btn {
+  color: #1890ff;
+  cursor: pointer;
+  font-size: 14px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+.dc-download-btn:hover { color: #40a9ff; text-decoration: underline; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 0;
+  color: #ccc;
+  font-size: 14px;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+
+/* ===== Checkbox ===== */
+input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #e60012;
+  border-radius: 3px;
+  vertical-align: text-bottom;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- ========== Nav Tabs ========== -->
+  <nav class="nav-tabs">
+    <div class="nav-tab active">轨迹映射查询</div>
+  </nav>
+
+  <!-- ========== Action Bar ========== -->
+  <div class="action-bar">
+    <div class="action-buttons">
+      <button class="btn" onclick="openModal('addModal')">
+        <span class="btn-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> 新增
+      </button>
+      <button class="btn btn-primary" onclick="handleQuery()">
+        <span class="btn-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> 查询
+      </button>
+      <button class="btn" onclick="handleExport()">
+        <span class="btn-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5 3.5h1a2 2 0 012 2v7a2 2 0 01-2 2h-7a2 2 0 01-2-2v-7a2 2 0 012-2h1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 2v6m0 0L6 6m2 2l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span> 导出
+      </button>
+      <button class="btn" onclick="handleClear()">
+        <span class="btn-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 8a4.5 4.5 0 11-1.32-3.18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.5 2.5v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span> 清空
+      </button>
+      <button class="btn" onclick="openModal('dcModal')">
+        <span class="btn-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2h8v7H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 11h12v2a1 1 0 01-1 1H3a1 1 0 01-1-1v-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4v4m0 0L6.5 6.5M8 8l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span> 下载中心
+      </button>
+    </div>
+    <span class="collapse-toggle" id="collapseToggle" onclick="toggleFilter()">
+      <span>收起</span>
+      <span class="arrow"><svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7.5l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </span>
+  </div>
+
+  <!-- ========== Filter Section ========== -->
+  <div class="filter-section" id="filterSection">
+    <div class="filter-item">
+      <label>订单来源</label>
+      <select class="select" id="filterSource">
+        <option value="" selected>全部</option>
+        <option value="PXX">PXX</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>扫描类型</label>
+      <select class="select" id="filterScanType">
+        <option value="" selected>全部</option>
+        <option value="10|快件揽收">快件揽收|10</option>
+        <option value="110|问题件扫描">问题件扫描|110</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>问题件类型</label>
+      <select class="select" id="filterProblemType">
+        <option value="" selected>全部</option>
+        <option value="P11|揽收前包装破损">P11|揽收前包装破损</option>
+        <option value="D1|恶劣天气">D1|恶劣天气</option>
+      </select>
+    </div>
+    <div class="filter-item">
+      <label>是否网点</label>
+      <select class="select" id="filterIsBranch">
+        <option value="" selected>全部</option>
+        <option value="是">是</option>
+        <option value="否">否</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ========== Data Table ========== -->
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><input type="checkbox" onclick="toggleAll(this)"></th>
+          <th>序号 <span class="sort-icon">↕</span></th>
+          <th>订单来源</th>
+          <th>扫描类型编码</th>
+          <th>扫描类型名称</th>
+          <th>问题件编码</th>
+          <th>问题件名称</th>
+          <th>电商状态编码</th>
+          <th>电商问题件编码</th>
+          <th>是否网点</th>
+          <th>电商文案描述</th>
+          <th>修改人</th>
+          <th>修改时间</th>
+          <th>创建人</th>
+          <th>创建时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- JS 渲染 -->
+      </tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">暂无数据</div>
+  </div>
+
+  <!-- ========== Pagination ========== -->
+  <div class="pagination">
+    <span class="page-total" id="pageTotal">共 2 条</span>
+    <div class="pagination-right">
+      <div class="page-sizer">
+        <select onchange="changePageSize(this.value)">
+          <option value="20" selected>20条/页</option>
+          <option value="10">10条/页</option>
+          <option value="50">50条/页</option>
+        </select>
+      </div>
+      <button class="page-btn disabled" onclick="changePage(-1)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">4</button>
+      <button class="page-btn">5</button>
+      <span class="page-ellipsis">···</span>
+      <button class="page-btn">20</button>
+      <button class="page-btn disabled" onclick="changePage(1)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="page-jump">
+        <span>前往</span>
+        <input type="text" value="1">
+        <span>页</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page-container -->
+
+
+<!-- ========== 新增弹窗 ========== -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">轨迹映射新增</h3>
+      <button class="modal-close" onclick="closeModal('addModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 订单来源</label>
+          <div class="select-wrapper">
+            <select class="select" id="addSource" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="PXX">PXX</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('addSource')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 扫描类型</label>
+          <div class="select-wrapper">
+            <select class="select" id="addScanType" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="10|快件揽收">快件揽收|10</option>
+              <option value="110|问题件扫描">问题件扫描|110</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('addScanType')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">问题件类型</label>
+          <div class="select-wrapper">
+            <select class="select" id="addProblemType" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="P11|揽收前包装破损">P11|揽收前包装破损</option>
+              <option value="D1|恶劣天气">D1|恶劣天气</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('addProblemType')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 电商状态编码</label>
+          <input type="text" class="input" id="addStatusCode" placeholder="请输入">
+        </div>
+        <div class="form-group">
+          <label class="form-label">电商问题件编码</label>
+          <input type="text" class="input" id="addProblemCode" placeholder="请输入">
+        </div>
+        <div class="form-group">
+          <label class="form-label">是否网点</label>
+          <div class="select-wrapper">
+            <select class="select" id="addIsBranch" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="是">是</option>
+              <option value="否">否</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('addIsBranch')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">电商文案描述</label>
+          <textarea class="textarea" id="addDesc" placeholder="请输入"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addModal')">取消</button>
+      <button class="btn btn-primary" onclick="handleSave('add')">保存</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== 编辑弹窗 ========== -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">轨迹映射修改</h3>
+      <button class="modal-close" onclick="closeModal('editModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 订单来源</label>
+          <div class="select-wrapper">
+            <select class="select" id="editSource" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="PXX">PXX</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('editSource')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 扫描类型</label>
+          <div class="select-wrapper">
+            <select class="select" id="editScanType" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="10|快件揽收">快件揽收|10</option>
+              <option value="110|问题件扫描">问题件扫描|110</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('editScanType')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">问题件类型</label>
+          <div class="select-wrapper">
+            <select class="select" id="editProblemType" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="P11|揽收前包装破损">P11|揽收前包装破损</option>
+              <option value="D1|恶劣天气">D1|恶劣天气</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('editProblemType')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="required">*</span> 电商状态编码</label>
+          <input type="text" class="input" id="editStatusCode" placeholder="请输入">
+        </div>
+        <div class="form-group">
+          <label class="form-label">电商问题件编码</label>
+          <input type="text" class="input" id="editProblemCode" placeholder="请输入">
+        </div>
+        <div class="form-group">
+          <label class="form-label">是否网点</label>
+          <div class="select-wrapper">
+            <select class="select" id="editIsBranch" onchange="toggleClearBtn(this)">
+              <option value="" disabled selected class="placeholder-option">请选择</option>
+              <option value="是">是</option>
+              <option value="否">否</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearSelect('editIsBranch')" title="清空">×</button>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">电商文案描述</label>
+          <textarea class="textarea" id="editDesc" placeholder="请输入"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('editModal')">取消</button>
+      <button class="btn btn-primary" onclick="handleSave('edit')">保存</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== 删除确认弹窗 ========== -->
+<div class="modal-overlay" id="delModal">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title">提示</h3>
+      <button class="modal-close" onclick="closeModal('delModal')">×</button>
+    </div>
+    <div class="confirm-body" id="delConfirmText">请确认是否删除所选数据？</div>
+    <div class="modal-footer" style="justify-content:center;gap:16px;">
+      <button class="btn" onclick="closeModal('delModal')">取消</button>
+      <button class="btn btn-primary" onclick="handleDeleteConfirm()">确定</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== 下载中心弹窗 ========== -->
+<div class="modal-overlay" id="dcModal">
+  <div class="modal-dialog" style="width:780px;">
+    <div class="modal-header">
+      <h3 class="modal-title">下载中心</h3>
+      <button class="modal-close" onclick="closeModal('dcModal')">×</button>
+    </div>
+    <div class="modal-body" style="padding:16px 24px;">
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="loadDcData()" style="height:30px;padding:0 14px;font-size:13px;">查询</button>
+      </div>
+      <table class="dc-table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>导出时间</th>
+            <th>模块名称</th>
+            <th>导出类型</th>
+            <th>导出结果</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="dcTableBody">
+          <tr>
+            <td>1</td>
+            <td>2026-06-27 10:30:22</td>
+            <td>轨迹映射查询</td>
+            <td>Excel</td>
+            <td class="dc-status-done">已完成</td>
+            <td><button class="dc-download-btn" onclick="handleDcDownload(this)">下载</button></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>2026-06-27 09:15:08</td>
+            <td>轨迹映射查询</td>
+            <td>Excel</td>
+            <td class="dc-status-ing">导出中</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>2026-06-26 16:42:33</td>
+            <td>轨迹映射查询</td>
+            <td>Excel</td>
+            <td class="dc-status-fail">导出失败</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== Toast Container ========== -->
+<div class="toast-container" id="toastContainer"></div>
+
+
+<script>
+/* ===== Data ===== */
+var tableData = [
+  {
+    id: 1,
+    source: 'PXX',
+    scanCode: '110',
+    scanName: '问题件扫描',
+    problemCode: 'P11',
+    problemName: '揽收前包装破损',
+    statusCode: 'FAIL',
+    ecomProblemCode: 'FAIL_107',
+    isBranch: '是',
+    desc: 'Delivery has been delayed due to 【${问题件原因}】. The courier centre is currently assessing the condition of the parcel. Upon receiving the parcel, please make sure to verify the quantity of the items before accepting the delivery.',
+    updater: '张三',
+    updateTime: '2026-06-28 15:30:00',
+    creator: '李四',
+    createTime: '2026-06-25 09:00:00'
+  },
+  {
+    id: 2,
+    source: 'PXX',
+    scanCode: '110',
+    scanName: '问题件扫描',
+    problemCode: 'D1',
+    problemName: '恶劣天气',
+    statusCode: 'FAIL',
+    ecomProblemCode: 'FAIL_100',
+    isBranch: '否',
+    desc: 'Delivery has been delayed due to 【${问题件原因}】. We kindly ask for your patience. Once the weather become normal, we will arrange delivery as soon as possible.',
+    updater: '王五',
+    updateTime: '2026-06-27 10:15:22',
+    creator: '赵六',
+    createTime: '2026-06-20 14:30:00'
+  }
+];
+
+var currentEditId = null;
+var pendingDelId = null;
+
+/* ===== Render Table ===== */
+function renderTable() {
+  var tbody = document.getElementById('tableBody');
+  var empty = document.getElementById('emptyState');
+  if (tableData.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    document.getElementById('pageTotal').textContent = '共 0 条';
+    return;
+  }
+  empty.style.display = 'none';
+  var html = '';
+  for (var i = 0; i < tableData.length; i++) {
+    var d = tableData[i];
+    html += '<tr>' +
+      '<td><input type="checkbox"></td>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td>' + esc(d.source) + '</td>' +
+      '<td>' + esc(d.scanCode) + '</td>' +
+      '<td>' + esc(d.scanName) + '</td>' +
+      '<td>' + esc(d.problemCode) + '</td>' +
+      '<td>' + esc(d.problemName) + '</td>' +
+      '<td>' + esc(d.statusCode) + '</td>' +
+      '<td>' + esc(d.ecomProblemCode) + '</td>' +
+      '<td>' + esc(d.isBranch) + '</td>' +
+      '<td class="desc-col" title="' + esc(d.desc) + '">' + esc(d.desc) + '</td>' +
+      '<td>' + esc(d.updater || '') + '</td>' +
+      '<td>' + esc(d.updateTime || '') + '</td>' +
+      '<td>' + esc(d.creator || '') + '</td>' +
+      '<td>' + esc(d.createTime || '') + '</td>' +
+      '<td>' +
+        '<button class="tbl-action-btn" onclick="openEdit(' + d.id + ')">编辑</button>' +
+        '<button class="tbl-action-btn del" onclick="openDelete(' + d.id + ')">删除</button>' +
+      '</td>' +
+    '</tr>';
+  }
+  tbody.innerHTML = html;
+  document.getElementById('pageTotal').textContent = '共 ' + tableData.length + ' 条';
+}
+
+/* ===== Modal Controls ===== */
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+  if (id === 'addModal') resetAddForm();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+/* ===== Add ===== */
+function resetAddForm() {
+  ['addSource','addScanType','addProblemType','addStatusCode','addProblemCode','addIsBranch','addDesc'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  ['addSource','addScanType','addProblemType','addIsBranch'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) toggleClearBtn(el);
+  });
+}
+function handleSave(type) {
+  var source = (type === 'add' ? document.getElementById('addSource') : document.getElementById('editSource')).value;
+  var scanType = (type === 'add' ? document.getElementById('addScanType') : document.getElementById('editScanType')).value;
+  var statusCode = (type === 'add' ? document.getElementById('addStatusCode') : document.getElementById('editStatusCode')).value;
+  if (!source || !scanType || !statusCode) {
+    showToast('请填写必填项', 'error');
+    return;
+  }
+  if (type === 'add') {
+    var problemType = document.getElementById('addProblemType').value;
+    var problemCode = document.getElementById('addProblemCode').value;
+    var isBranch = document.getElementById('addIsBranch').value;
+    var desc = document.getElementById('addDesc').value;
+    var parts = scanType.split('|');
+    var pParts = problemType ? problemType.split('|') : ['',''];
+    tableData.push({
+      id: Date.now(),
+      source: source,
+      scanCode: parts[0] || '',
+      scanName: parts[1] || scanType,
+      problemCode: pParts[0] || '',
+      problemName: pParts[1] || '',
+      statusCode: statusCode,
+      ecomProblemCode: problemCode,
+      isBranch: isBranch,
+      desc: desc
+    });
+    showToast('新增成功', 'success');
+  } else {
+    var item = tableData.find(function(d){ return d.id === currentEditId; });
+    if (!item) return;
+    var scanTypeV = document.getElementById('editScanType').value;
+    var problemTypeV = document.getElementById('editProblemType').value;
+    var sParts = scanTypeV.split('|');
+    var pParts2 = problemTypeV ? problemTypeV.split('|') : ['',''];
+    item.source = document.getElementById('editSource').value;
+    item.scanCode = sParts[0] || '';
+    item.scanName = sParts[1] || scanTypeV;
+    item.problemCode = pParts2[0] || '';
+    item.problemName = pParts2[1] || '';
+    item.statusCode = document.getElementById('editStatusCode').value;
+    item.ecomProblemCode = document.getElementById('editProblemCode').value;
+    item.isBranch = document.getElementById('editIsBranch').value;
+    item.desc = document.getElementById('editDesc').value;
+    showToast('修改成功', 'success');
+  }
+  closeModal(type === 'add' ? 'addModal' : 'editModal');
+  renderTable();
+}
+
+/* ===== Edit ===== */
+function openEdit(id) {
+  var item = tableData.find(function(d){ return d.id === id; });
+  if (!item) return;
+  currentEditId = id;
+  document.getElementById('editSource').value = item.source;
+  document.getElementById('editScanType').value = item.scanCode + '|' + item.scanName;
+  document.getElementById('editProblemType').value = item.problemCode ? (item.problemCode + '|' + item.problemName) : '';
+  document.getElementById('editStatusCode').value = item.statusCode;
+  document.getElementById('editProblemCode').value = item.ecomProblemCode;
+  document.getElementById('editIsBranch').value = item.isBranch;
+  document.getElementById('editDesc').value = item.desc;
+  ['editSource','editScanType','editProblemType','editIsBranch'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) toggleClearBtn(el);
+  });
+  openModal('editModal');
+}
+
+/* ===== Delete ===== */
+function openDelete(id) {
+  pendingDelId = id;
+  document.getElementById('delConfirmText').textContent = '请确认是否删除所选数据？';
+  openModal('delModal');
+}
+function handleDeleteConfirm() {
+  if (pendingDelId !== null) {
+    tableData = tableData.filter(function(d){ return d.id !== pendingDelId; });
+    pendingDelId = null;
+    showToast('删除成功', 'success');
+    renderTable();
+  }
+  closeModal('delModal');
+}
+
+/* ===== Query / Clear ===== */
+function handleQuery() {
+  showToast('查询成功', 'success');
+}
+function handleClear() {
+  ['filterSource','filterScanType','filterProblemType','filterIsBranch'].forEach(function(id) {
+    document.getElementById(id).value = '';
+  });
+  showToast('已清空筛选条件', 'info');
+}
+
+/* ===== Export ===== */
+function handleExport() {
+  showToast('导出成功，请到下载中心查看', 'success');
+}
+
+/* ===== Collapse Filter ===== */
+var filterCollapsed = false;
+function toggleFilter() {
+  filterCollapsed = !filterCollapsed;
+  var sec = document.getElementById('filterSection');
+  var btn = document.getElementById('collapseToggle');
+  var label = btn.querySelector('span:first-child');
+  if (filterCollapsed) {
+    sec.classList.add('collapsed');
+    btn.classList.add('collapsed');
+    if (label) label.textContent = '展开';
+  } else {
+    sec.classList.remove('collapsed');
+    btn.classList.remove('collapsed');
+    if (label) label.textContent = '收起';
+  }
+}
+
+/* ===== Download Center ===== */
+function loadDcData() {
+  showToast('下载中心数据已刷新', 'info');
+}
+function handleDcDownload(btn) {
+  showToast('正在下载...', 'info');
+  setTimeout(function(){ showToast('下载成功', 'success'); }, 1000);
+}
+
+/* ===== Clear Select ===== */
+function clearSelect(selectId) {
+  var select = document.getElementById(selectId);
+  if (select) {
+    select.selectedIndex = 0;
+    toggleClearBtn(select);
+    showToast('已清空选择', 'info');
+  }
+}
+function toggleClearBtn(select) {
+  var wrapper = select.parentElement;
+  if (!wrapper) return;
+  var isPlaceholder = select.selectedIndex === 0;
+  if (isPlaceholder) {
+    wrapper.classList.remove('has-value');
+  } else {
+    wrapper.classList.add('has-value');
+  }
+}
+
+/* ===== Pagination ===== */
+function changePage(delta) { /* stub */ }
+function changePageSize(size) { /* stub */ }
+
+/* ===== Select All ===== */
+function toggleAll(master) {
+  var boxes = document.querySelectorAll('#tableBody input[type="checkbox"]');
+  for (var i = 0; i < boxes.length; i++) boxes[i].checked = master.checked;
+}
+
+/* ===== Toast ===== */
+function showToast(msg, type) {
+  var container = document.getElementById('toastContainer');
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || 'info');
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(function() {
+    el.style.animation = 'toastOut .3s ease-in forwards';
+    setTimeout(function(){ el.remove(); }, 300);
+  }, 2500);
+}
+
+/* ===== Util ===== */
+function esc(s) { if (!s) return ''; var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function truncate(s, n) { if (!s) return ''; return s.length > n ? s.substring(0, n) + '...' : s; }
+
+/* ===== Init ===== */
+renderTable();
+document.querySelectorAll('.select-wrapper .select').forEach(function(select) {
+  toggleClearBtn(select);
+});
+</script>
+
+</body>
+</html>
